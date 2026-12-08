@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { getPresetList } from './beat/presets.js'
-import { createBeat, getBeatSounds, MAX_BPM, MIN_BPM, TRACKS } from './beat/beat.js'
+import { createBeat, getBeatSounds, getExtraTrackIds, getTrackIds, hasTrack, isCoreTrackId, MAX_BPM, MAX_TRACKS, MIN_BPM, TRACKS } from './beat/beat.js'
+import { getTrackColor } from './ui/trackColors.js'
 import { getSound } from './audio/soundLibrary.js'
 import { SoundPicker } from './ui/SoundPicker.jsx'
 import { PromptPanel } from './ui/PromptPanel.jsx'
@@ -23,13 +24,15 @@ import {
 } from './audio/beatExporter.js'
 
 const PRESETS = getPresetList()
+const CORE_LABELS = Object.fromEntries(TRACKS.map(({ id, label }) => [id, label]))
 
 // Row display names come from each slot's sound; a repeated sound gets its row number
-// so every step button keeps a unique accessible name.
+// so every step button keeps a unique accessible name. Covers core and extra tracks.
 function getRowNames(beat) {
   const sounds = getBeatSounds(beat)
-  const labels = TRACKS.map(({ id }) => getSound(sounds[id]).label)
-  return Object.fromEntries(TRACKS.map(({ id }, index) => [id,
+  const ids = getTrackIds(beat)
+  const labels = ids.map((id) => getSound(sounds[id]).label)
+  return Object.fromEntries(ids.map((id, index) => [id,
     labels.filter((label) => label === labels[index]).length > 1 ? `${labels[index]} (row ${index + 1})` : labels[index]]))
 }
 
@@ -48,6 +51,14 @@ export default function App() {
   const [exportState, setExportState] = useState({ status: 'idle', message: '' })
   const [presetId, setPresetId] = useState(PRESETS[0].id)
   const exportInProgress = useRef(false)
+  // Where keyboard focus goes after a track is added or removed (applied once the row renders).
+  const [pendingFocus, setPendingFocus] = useState(null)
+  const sequencerRef = useRef(null)
+
+  // The selected track as commands see it: a removed extra track falls back to Kick at once.
+  function currentTrack() {
+    return hasTrack(beatRef.current, selectedTrackRef.current) ? selectedTrackRef.current : 'kick'
+  }
 
   useEffect(() => {
     const audio = createAudioEngine()
@@ -80,7 +91,7 @@ export default function App() {
       // AI beats load through sequencer.loadBeat, so the recording lock applies as for presets.
       assistant: createBeatPromptController({ sequencer, isRecording: () => recorder.isActive() }),
       stop() { recorder.stop(); sequencer.stop() },
-      pointer: createTrackpadAdapter({ input: preview, getSelectedTrack: () => selectedTrackRef.current }),
+      pointer: createTrackpadAdapter({ input: preview, getSelectedTrack: () => currentTrack() }),
       previewButtons: createPreviewButtonAdapter({
         previewTrackPattern: (track) => sequencer.previewTrackPattern(track),
         unlockAudio: () => audio.unlock(),
@@ -93,6 +104,49 @@ export default function App() {
       preview.dispose()
     }
   }, [])
+
+  // A removed or replaced extra track (remove, preset, AI beat) can no longer be selected: fall back to a core track.
+  const activeTrack = hasTrack(beat, selectedTrack) ? selectedTrack : 'kick'
+  useEffect(() => {
+    if (activeTrack !== selectedTrack) {
+      selectedTrackRef.current = activeTrack
+      setSelectedTrack(activeTrack)
+    }
+  }, [activeTrack, selectedTrack])
+
+  useLayoutEffect(() => {
+    if (!pendingFocus) return
+    const root = sequencerRef.current
+    const target = pendingFocus.track
+      ? root?.querySelector(`tr[data-track="${pendingFocus.track}"] ${pendingFocus.selector}`)
+      : root?.querySelector('.track-add')
+    target?.focus()
+    setPendingFocus(null)
+  }, [pendingFocus, beat])
+
+  // Adds an extra track through the shared command; focus moves to the new row's sound picker.
+  function addTrack() {
+    const current = controls.current
+    if (!current || current.recorder.isActive()) return
+    const trackId = current.sequencer.addTrack()
+    if (trackId) setPendingFocus({ track: trackId, selector: '.sound-picker' })
+  }
+
+  // Removes an extra track. Focus moves to the next extra row's remove button, else the
+  // previous one, else the Add track button. Removing the selected track selects Kick.
+  function removeTrack(track) {
+    const current = controls.current
+    if (!current || current.recorder.isActive()) return
+    const extras = getExtraTrackIds(beatRef.current)
+    const index = extras.indexOf(track)
+    const neighbour = extras[index + 1] ?? extras[index - 1]
+    if (!current.sequencer.removeTrack(track)) return
+    if (selectedTrackRef.current === track) {
+      selectedTrackRef.current = 'kick'
+      setSelectedTrack('kick')
+    }
+    setPendingFocus(neighbour ? { track: neighbour, selector: '.track-remove' } : { track: null })
+  }
 
   function selectTrack(track) {
     if (controls.current?.recorder.isActive()) return
@@ -131,8 +185,11 @@ export default function App() {
 
   const sounds = getBeatSounds(beat)
   const rowNames = getRowNames(beat)
-  const selectedLabel = getSound(sounds[selectedTrack]).label
-  const lastTapLabel = getSound(sounds[feedback.track]).label
+  const trackIds = getTrackIds(beat)
+  const atMaxTracks = trackIds.length >= MAX_TRACKS
+  const selectedLabel = getSound(sounds[activeTrack]).label
+  // The last tapped track may since have been removed.
+  const lastTapLabel = sounds[feedback.track] ? getSound(sounds[feedback.track]).label : ''
   const isRecording = recording.status === 'count-in' || recording.status === 'recording'
   // The scheduler reports a soloed track while a one-track preview plays; that is not main playback.
   const soloTrack = playback.status !== 'idle' ? playback.soloTrack ?? null : null
@@ -184,7 +241,7 @@ export default function App() {
             </button>
             <button type="button" className={`btn btn-record ${isRecording ? 'is-live' : ''}`} disabled={isRecording} onClick={() => {
               setRecordingHint('')
-              void controls.current?.recorder.record(selectedTrackRef.current)
+              void controls.current?.recorder.record(currentTrack())
             }}>
               <svg className="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /></svg>
               Record
@@ -217,7 +274,7 @@ export default function App() {
           <p className="recording-guide">Record gives four count-in beats, then captures four beats. Stop cancels the take. Track and tempo stay fixed during capture.</p>
         </div>
 
-        <div className="sequencer-scroll" role="region" aria-label="Four-track step sequencer" tabIndex="0">
+        <div className="sequencer-scroll" role="region" aria-label="Step sequencer" tabIndex="0" ref={sequencerRef}>
           <table className={`sequencer ${isRecording ? 'is-locked' : ''}`}>
             <caption>{isRecording ? 'Step editing is locked until this take finishes or is stopped.' : 'Toggle steps to edit. ● = note on; · = note off; ▼ = current playback step.'}</caption>
             <thead><tr><th scope="col" className="track-col">Track</th>{beat.tracks.kick.map((_, index) => (
@@ -225,8 +282,8 @@ export default function App() {
                 {isPlaying && playback.step === index ? <span className="playhead-mark">▼ </span> : ''}{index + 1}
               </th>
             ))}</tr></thead>
-            <tbody>{TRACKS.map(({ id, label }, rowIndex) => (
-              <tr key={id} data-track={id} className={selectedTrack === id ? 'selected-track' : ''}>
+            <tbody>{trackIds.map((id, rowIndex) => (
+              <tr key={id} data-track={id} data-color={getTrackColor(beat, id)} className={activeTrack === id ? 'selected-track' : ''}>
                 <th scope="row">
                   <span className="track-name">
                     <button type="button" className={`track-preview ${soloTrack === id ? 'is-soloing' : ''}`}
@@ -237,9 +294,15 @@ export default function App() {
                         {soloTrack === id ? <rect x="2.5" y="2.5" width="5" height="5" rx="0.8" /> : <path d="M3 1.8v6.4L8.2 5z" />}
                       </svg>
                     </button>
-                    {selectedTrack === id && <span className="track-check"><span aria-hidden="true">✓</span><span className="sr-only">Selected row</span></span>}
-                    <SoundPicker soundId={sounds[id]} slotName={`Row ${rowIndex + 1} (${label} slot)`} disabled={isRecording}
+                    {activeTrack === id && <span className="track-check"><span aria-hidden="true">✓</span><span className="sr-only">Selected row</span></span>}
+                    <SoundPicker soundId={sounds[id]} slotName={isCoreTrackId(id) ? `Row ${rowIndex + 1} (${CORE_LABELS[id]} slot)` : `Row ${rowIndex + 1} (extra track)`} disabled={isRecording}
                       onSelect={(soundId) => chooseSound(id, soundId)} />
+                    {!isCoreTrackId(id) && (
+                      <button type="button" className="track-remove" aria-label={`Remove ${rowNames[id]} track`} title={`Remove ${rowNames[id]} track`}
+                        disabled={isRecording} onClick={() => removeTrack(id)}>
+                        <svg viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" /></svg>
+                      </button>
+                    )}
                   </span>
                 </th>
                 {beat.tracks[id].map((active, index) => (
@@ -250,6 +313,24 @@ export default function App() {
                 ))}
               </tr>
             ))}</tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={beat.stepsPerBar + 1} className="track-add-cell">
+                  <div className="track-add-row">
+                    <button type="button" className="btn btn-ghost track-add" disabled={isRecording || atMaxTracks}
+                      aria-describedby="track-add-hint" onClick={addTrack}>
+                      <svg className="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+                      Add track
+                    </button>
+                    <span id="track-add-hint" className="track-add-hint">
+                      {atMaxTracks
+                        ? `${MAX_TRACKS} of ${MAX_TRACKS} tracks · remove one to add another.`
+                        : `${trackIds.length} of ${MAX_TRACKS} tracks · added rows play in the browser only.`}
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       </section>
@@ -267,21 +348,22 @@ export default function App() {
           </div>
         </div>
         <div className="track-selector" role="group" aria-label="Select a row to tap">
-          {TRACKS.map(({ id }) => (
-            <button key={id} type="button" className="track-chip" data-track={id} aria-pressed={selectedTrack === id} disabled={isRecording} title={rowNames[id]} onClick={() => selectTrack(id)}>
+          {trackIds.map((id) => (
+            <button key={id} type="button" className="track-chip" data-track={id} data-color={getTrackColor(beat, id)} aria-pressed={activeTrack === id} disabled={isRecording} title={rowNames[id]} onClick={() => selectTrack(id)}>
               <span className="track-swatch" aria-hidden="true" />
-              <span className="track-chip-label">{selectedTrack === id ? '✓ ' : ''}{rowNames[id]}</span>
+              <span className="track-chip-label">{activeTrack === id ? '✓ ' : ''}{rowNames[id]}</span>
             </button>
           ))}
         </div>
         <div className="selected-controls">
           <p>Selected track: <strong>{selectedLabel}</strong></p>
-          <button type="button" className="btn btn-quiet" disabled={isRecording} onClick={() => controls.current?.sequencer.clearTrack(selectedTrackRef.current)}>Clear Selected Track</button>
+          <button type="button" className="btn btn-quiet" disabled={isRecording} onClick={() => controls.current?.sequencer.clearTrack(currentTrack())}>Clear Selected Track</button>
         </div>
         <button
           type="button"
           className={`tap-pad ${recording.status === 'recording' ? 'recording-pad' : recording.status === 'count-in' ? 'count-in-pad' : ''}`}
-          data-track={selectedTrack}
+          data-track={activeTrack}
+          data-color={getTrackColor(beat, activeTrack)}
           aria-label={`Tap Pad: play ${selectedLabel}`}
           aria-describedby="pad-hint"
           onPointerDown={(event) => controls.current?.pointer.onPointerDown(event)}

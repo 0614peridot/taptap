@@ -49,7 +49,17 @@ function generatorWith(impl, apiKey = FAKE_KEY) {
 
 test('schema uses library sound enums, four slots, strict objects and no unsupported numeric constraints', () => {
   const schema = buildBeatSchema()
-  assert.deepEqual(schema.required, ['name', 'bpm', 'sounds', 'pattern', 'explanation'])
+  // extraTracks is new: the four core slots stay required, extra rows are an array (may be empty).
+  assert.deepEqual(schema.required, ['name', 'bpm', 'sounds', 'pattern', 'extraTracks', 'explanation'])
+  const extras = schema.properties.extraTracks
+  assert.equal(extras.type, 'array')
+  assert.equal(extras.maxItems, undefined, 'array length limits are not supported by structured outputs')
+  assert.equal(extras.minItems, undefined)
+  assert.match(extras.description, /0 to 4/)
+  assert.deepEqual(extras.items.required, ['sound', 'pattern'])
+  assert.equal(extras.items.additionalProperties, false)
+  assert.deepEqual(extras.items.properties.sound.enum, SOUND_CATALOG.map(({ id }) => id))
+  assert.match(SYSTEM_PROMPT, /extraTracks/)
   assert.equal(schema.additionalProperties, false)
   assert.equal(schema.properties.bpm.type, 'integer')
   assert.equal(schema.properties.bpm.minimum, undefined)

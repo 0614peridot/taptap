@@ -40,7 +40,11 @@ test('rendered initial screen exposes labeled native controls, note state and ke
     assert.match(html, /aria-label="Tap Pad: play Starter Kick" aria-describedby="pad-hint"/)
     assert.match(html, /<span class="pad-track">Starter Kick<\/span>/)
     assert.match(html, /Focus the pad and press Space or Enter/)
-    assert.match(html, /role="region" aria-label="Four-track step sequencer" tabindex="0"/)
+    // The sequencer is no longer fixed at four tracks (up to 8 rows), so the region name changed.
+    assert.match(html, /role="region" aria-label="Step sequencer" tabindex="0"/)
+    assert.match(html, /<button type="button" class="btn btn-ghost track-add" aria-describedby="track-add-hint">/)
+    assert.match(html, /4 of 8 tracks/)
+    assert.doesNotMatch(html, /class="track-remove"/, 'core tracks cannot be removed')
     assert.match(html, /● = note on; · = note off; ▼ = current playback step/)
     assert.match(html, /<label for="export-duration">Length<\/label>/)
     assert.match(html, /<option value="15" selected="">15 seconds<\/option>/)

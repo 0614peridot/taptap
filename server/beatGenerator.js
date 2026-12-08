@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { getSoundCatalogForPrompt, SOUND_CATALOG } from '../src/audio/soundLibrary.js'
 import { normalizeGeneratedBeat } from '../src/beat/generatedBeat.js'
-import { assertValidBeat, MAX_BPM, MIN_BPM, STEPS_PER_BAR, TRACK_IDS } from '../src/beat/beat.js'
+import { assertValidBeat, getTrackIds, MAX_BPM, MAX_EXTRA_TRACKS, MIN_BPM, STEPS_PER_BAR, TRACK_IDS } from '../src/beat/beat.js'
 
 /**
  * Server-side beat generation (Phase B). Runs only inside the Vite dev/preview server,
@@ -20,9 +20,10 @@ const MAX_BODY_BYTES = 8 * 1024
 const SOUND_IDS = SOUND_CATALOG.map(({ id }) => id)
 
 /**
- * JSON schema for structured outputs. Numeric and string-length constraints are not
- * supported by structured outputs, so the BPM range and the 16-step row length are
- * stated in descriptions and enforced afterwards by clamping and normalizeGeneratedBeat.
+ * JSON schema for structured outputs. Numeric, string-length and array-length constraints
+ * are not supported by structured outputs, so the BPM range, the 16-step row length and
+ * the maximum of four extra tracks are stated in descriptions and enforced afterwards
+ * (BPM clamping, extra rows beyond four dropped with a warning, normalizeGeneratedBeat).
  */
 export function buildBeatSchema() {
   const slotObject = (valueSchema) => ({
@@ -31,19 +32,30 @@ export function buildBeatSchema() {
     required: [...TRACK_IDS],
     additionalProperties: false,
   })
+  const row = {
+    type: 'string',
+    description: `Exactly ${STEPS_PER_BAR} steps written as four groups of four separated by "|", X = hit, . = rest. Example: "X...|X...|X...|X..."`,
+  }
   return {
     type: 'object',
     properties: {
       name: { type: 'string', description: 'Short evocative beat name, 1-4 words.' },
       bpm: { type: 'integer', description: `Tempo as an integer from ${MIN_BPM} to ${MAX_BPM}.` },
       sounds: slotObject({ type: 'string', enum: SOUND_IDS }),
-      pattern: slotObject({
-        type: 'string',
-        description: `Exactly ${STEPS_PER_BAR} steps written as four groups of four separated by "|", X = hit, . = rest. Example: "X...|X...|X...|X..."`,
-      }),
+      pattern: slotObject(row),
+      extraTracks: {
+        type: 'array',
+        description: `Optional extra rows on top of the four core slots: 0 to ${MAX_EXTRA_TRACKS} items (never more than ${MAX_EXTRA_TRACKS}). Use an empty array when the four core rows are enough.`,
+        items: {
+          type: 'object',
+          properties: { sound: { type: 'string', enum: SOUND_IDS }, pattern: row },
+          required: ['sound', 'pattern'],
+          additionalProperties: false,
+        },
+      },
       explanation: { type: 'string', description: 'One or two short sentences on the groove and sound choices.' },
     },
-    required: ['name', 'bpm', 'sounds', 'pattern', 'explanation'],
+    required: ['name', 'bpm', 'sounds', 'pattern', 'extraTracks', 'explanation'],
     additionalProperties: false,
   }
 }
@@ -51,7 +63,8 @@ export function buildBeatSchema() {
 export const SYSTEM_PROMPT = `You design one-bar drum and groove patterns for TAP, a browser beat maker.
 
 ## The instrument
-- The beat has exactly 4 rows ("slots") named kick, snare, hihat and clap. By convention they hold a kick-like sound, a snare-like sound, a hat-like sound and a clap/accent sound, but ANY library sound may go in ANY slot (for example an acid stab or a piano chord in the clap slot, or a metal hit in the snare slot). The same sound may be used in more than one slot.
+- The beat always has 4 core rows ("slots") named kick, snare, hihat and clap. By convention they hold a kick-like sound, a snare-like sound, a hat-like sound and a clap/accent sound, but ANY library sound may go in ANY slot (for example an acid stab or a piano chord in the clap slot, or a metal hit in the snare slot). The same sound may be used in more than one slot.
+- Optionally add up to ${MAX_EXTRA_TRACKS} extra rows in "extraTracks" (each { sound, pattern }), for 8 rows at most. Use them when the genre benefits from more layers: a melodic or bass layer (chords, plucks, acid line, sub bass), a second percussion layer (congas, shaker, clave, cowbell, toms), or a few different pitched acid stabs for a richer line. Keep the core rows for the main kick, snare/backbeat, hats and accent. For simple or sparse requests, return an empty extraTracks array. Never return more than ${MAX_EXTRA_TRACKS} extra rows.
 - One bar of 4/4 at sixteenth-note resolution: ${STEPS_PER_BAR} steps per row. Steps 1, 5, 9 and 13 are the four quarter-note beats; steps 3, 7, 11, 15 are the offbeat eighths ("and"s).
 - The bar loops. Tempo range: ${MIN_BPM}-${MAX_BPM} BPM (half-time feels are fine for genres usually faster or slower than that range).
 - Every sound is a fixed-pitch one-shot. All acid and melodic sounds are tuned to C minor, so any of them fit together.
@@ -76,7 +89,8 @@ ${getSoundCatalogForPrompt()}
 ## How to answer
 - Pick sounds whose descriptions fit the request's genre, mood and instruments. Honour explicit requests (a named instrument, BPM or mood) when the library allows; otherwise choose the closest match.
 - Write musical, genre-appropriate patterns. Every row must have at least one hit, and the beat should groove when looped: not every step filled, not random.
-- Each pattern row is exactly 16 characters of X or ., written as four groups of four separated by "|" (e.g. "X...|X...|X...|X...").
+- Each pattern row (core and extra) is exactly 16 characters of X or ., written as four groups of four separated by "|" (e.g. "X...|X...|X...|X..."). Every extra row must have at least one hit.
+- Several loud low-end sounds (kicks, 808s, sub bass) hitting on the same step can clip; avoid stacking more than two of them on one step.
 - If the request is vague or not about music, still return a tasteful beat that best fits it.
 - name: 1-4 words. explanation: one or two short sentences, plain language.`
 
@@ -89,7 +103,13 @@ export function toGeneratedBeatInput(output) {
     if (clamped !== bpm) warnings.push(`BPM ${bpm} adjusted to ${clamped} (supported range ${MIN_BPM}-${MAX_BPM}).`)
     bpm = clamped
   }
-  return { input: { name: output?.name, bpm, sounds: output?.sounds, tracks: output?.pattern }, warnings }
+  // Structured outputs cannot cap the array length, so extra rows beyond the maximum are dropped here.
+  let extraTracks = output?.extraTracks ?? []
+  if (Array.isArray(extraTracks) && extraTracks.length > MAX_EXTRA_TRACKS) {
+    warnings.push(`Only the first ${MAX_EXTRA_TRACKS} of ${extraTracks.length} extra tracks were kept.`)
+    extraTracks = extraTracks.slice(0, MAX_EXTRA_TRACKS)
+  }
+  return { input: { name: output?.name, bpm, sounds: output?.sounds, tracks: output?.pattern, extraTracks }, warnings }
 }
 
 /** Validate a model output object. Returns { ok, beat, warnings } or { ok: false, errors }. */
@@ -103,7 +123,7 @@ export function validateModelOutput(output) {
   } catch (error) {
     return { ok: false, errors: [error.message] }
   }
-  if (TRACK_IDS.every((track) => !result.beat.tracks[track].some(Boolean))) {
+  if (getTrackIds(result.beat).every((track) => !result.beat.tracks[track].some(Boolean))) {
     return { ok: false, errors: ['The generated pattern is empty.'] }
   }
   return { ok: true, beat: result.beat, warnings: [...warnings, ...result.warnings] }

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { getSound } from '../audio/soundLibrary.js'
-import { TRACKS } from '../beat/beat.js'
+import { getBeatSounds, getTrackIds } from '../beat/beat.js'
+import { getTrackColor } from './trackColors.js'
 
 export const QUICK_PROMPTS = Object.freeze(['industrial techno', 'acid house', 'lo-fi with piano', 'trap'])
 const MAX_PROMPT_LENGTH = 300
@@ -139,8 +140,8 @@ function BeatReply({ message, disabled, onLoad }) {
     <div className="chat-msg chat-assistant chat-beat">
       <p className="chat-beat-title"><span className="chat-beat-name">{beat.name}</span> <span className="chat-beat-bpm">{beat.bpm} BPM</span></p>
       <ul className="chat-beat-sounds" aria-label="Sounds">
-        {TRACKS.map(({ id }, index) => (
-          <li key={id} data-track={id}><span className="track-swatch" aria-hidden="true" /><span className="sr-only">Row {index + 1}: </span>{getSound(beat.sounds[id]).label}</li>
+        {getTrackIds(beat).map((id, index) => (
+          <li key={id} data-track={id} data-color={getTrackColor(beat, id)}><span className="track-swatch" aria-hidden="true" /><span className="sr-only">Row {index + 1}: </span>{getSound(getBeatSounds(beat)[id]).label}</li>
         ))}
       </ul>
       {explanation && <p className="chat-beat-explanation">{explanation}</p>}

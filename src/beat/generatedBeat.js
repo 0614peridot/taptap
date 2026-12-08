@@ -1,4 +1,4 @@
-import { isValidBpm, MAX_BPM, MIN_BPM, normalizeBeat, STEPS_PER_BAR, TRACK_IDS } from './beat.js'
+import { isExtraTrackId, isValidBpm, MAX_BPM, MAX_EXTRA_TRACKS, MIN_BPM, normalizeBeat, STEPS_PER_BAR, TRACK_IDS } from './beat.js'
 import { DEFAULT_TRACK_SOUNDS, isSoundId } from '../audio/soundLibrary.js'
 
 /**
@@ -9,11 +9,17 @@ import { DEFAULT_TRACK_SOUNDS, isSoundId } from '../audio/soundLibrary.js'
  *     "name": "Acid Sunrise",
  *     "bpm": 126,
  *     "sounds": { "kick": "kick-house", "snare": "clap-big", "hihat": "hat-open", "clap": "acid-stab-c" },
- *     "tracks": { "kick": "X...X...X...X...", "snare": [false, ...], "hihat": [0, 1, ...], "clap": "XX.X..X.X.XX..X." }
+ *     "tracks": { "kick": "X...X...X...X...", "snare": [false, ...], "hihat": [0, 1, ...], "clap": "XX.X..X.X.XX..X." },
+ *     "extraTracks": [{ "sound": "perc-conga", "pattern": "..X...X...X..XX." }]
  *   }
- * Slots are the four canonical track IDs. Each track row may be a 16-character 'X'/'.'
- * string, or 16 Booleans, or 16 zeros/ones. Sound IDs must come from
- * getSoundCatalogForPrompt() in src/audio/soundLibrary.js.
+ * Slots are the four core track IDs (all required in the result; missing ones get defaults).
+ * `extraTracks` is optional: up to four extra rows of { sound, pattern }, which become
+ * extra tracks `extra-1`...`extra-4` in that order (more than four is an error). Each row
+ * (core or extra) may be a 16-character 'X'/'.' string, or 16 Booleans, or 16 zeros/ones.
+ * Sound IDs must come from getSoundCatalogForPrompt() in src/audio/soundLibrary.js.
+ * An already canonical beat (as the server returns it: `extraTracks` is a list of IDs whose
+ * sounds and rows sit in `sounds` / `tracks`) is accepted too. The result always replaces
+ * the extras of the current beat (a beat without `extraTracks` has none).
  *
  * Lenient where it is safe (a missing slot sound or row gets the default / an empty row,
  * a fractional BPM is rounded) and strict where guessing would be wrong (unknown sound
@@ -48,12 +54,23 @@ export function normalizeGeneratedBeat(input, { id = 'generated-beat' } = {}) {
   }
   if (!isValidBpm(bpm)) errors.push(`bpm must be an integer from ${MIN_BPM} to ${MAX_BPM}.`)
 
+  // Canonical form: extraTracks lists extra-track IDs; convert them to { sound, pattern } rows.
+  let rawExtras = data.extraTracks ?? []
+  const canonicalExtras = Array.isArray(rawExtras) && rawExtras.length > 0 && rawExtras.every((entry) => typeof entry === 'string')
+    ? rawExtras.filter(isExtraTrackId)
+    : []
+  if (canonicalExtras.length) {
+    if (canonicalExtras.length !== rawExtras.length) errors.push('extraTracks IDs must look like "extra-1".')
+    rawExtras = canonicalExtras.map((trackId) => ({ sound: data.sounds?.[trackId], pattern: data.tracks?.[trackId] }))
+  }
+  const isSlotKey = (key) => TRACK_IDS.includes(key) || canonicalExtras.includes(key)
+
   const sounds = {}
   const rawSounds = data.sounds ?? {}
   if (typeof rawSounds !== 'object' || Array.isArray(rawSounds)) errors.push('sounds must be an object keyed by slot.')
   else {
     for (const key of Object.keys(rawSounds)) {
-      if (!TRACK_IDS.includes(key)) errors.push(`Unknown slot "${key}" in sounds; use ${TRACK_IDS.join(', ')}.`)
+      if (!isSlotKey(key)) errors.push(`Unknown slot "${key}" in sounds; use ${TRACK_IDS.join(', ')}.`)
     }
     for (const track of TRACK_IDS) {
       const soundId = rawSounds[track]
@@ -70,7 +87,7 @@ export function normalizeGeneratedBeat(input, { id = 'generated-beat' } = {}) {
   if (typeof rawTracks !== 'object' || Array.isArray(rawTracks)) errors.push('tracks must be an object keyed by slot.')
   else {
     for (const key of Object.keys(rawTracks)) {
-      if (!TRACK_IDS.includes(key)) errors.push(`Unknown slot "${key}" in tracks; use ${TRACK_IDS.join(', ')}.`)
+      if (!isSlotKey(key)) errors.push(`Unknown slot "${key}" in tracks; use ${TRACK_IDS.join(', ')}.`)
     }
     for (const track of TRACK_IDS) {
       const row = rawTracks[track]
@@ -85,9 +102,31 @@ export function normalizeGeneratedBeat(input, { id = 'generated-beat' } = {}) {
     }
   }
 
+  const extraTracks = []
+  if (!Array.isArray(rawExtras)) errors.push('extraTracks must be an array of { sound, pattern }.')
+  else if (rawExtras.length > MAX_EXTRA_TRACKS) errors.push(`extraTracks can have at most ${MAX_EXTRA_TRACKS} rows (got ${rawExtras.length}).`)
+  else {
+    rawExtras.forEach((extra, index) => {
+      const label = `extraTracks[${index}]`
+      if (!extra || typeof extra !== 'object' || Array.isArray(extra)) {
+        errors.push(`${label} must be an object with sound and pattern.`)
+        return
+      }
+      const trackId = `extra-${index + 1}`
+      if (!isSoundId(extra.sound)) errors.push(`Unknown sound ID "${extra.sound}" for ${label}.`)
+      const steps = parseRow(extra.pattern ?? extra.steps)
+      if (!steps) errors.push(`${label} must have exactly ${STEPS_PER_BAR} steps ('X'/'.' string, Booleans, or 0/1).`)
+      if (isSoundId(extra.sound) && steps) {
+        sounds[trackId] = extra.sound
+        tracks[trackId] = steps
+        extraTracks.push(trackId)
+      }
+    })
+  }
+
   if (errors.length) return { ok: false, errors }
   try {
-    const beat = normalizeBeat({ id, name, bpm, timeSignature: [4, 4], stepsPerBar: STEPS_PER_BAR, tracks, sounds })
+    const beat = normalizeBeat({ id, name, bpm, timeSignature: [4, 4], stepsPerBar: STEPS_PER_BAR, tracks, sounds, extraTracks })
     return { ok: true, beat, warnings }
   } catch (error) {
     return { ok: false, errors: [error instanceof Error ? error.message : 'Invalid beat.'] }

@@ -1,5 +1,5 @@
 import * as Tone from 'tone'
-import { createDefaultSounds, isTrackId, TRACK_IDS } from '../beat/beat.js'
+import { createDefaultSounds, isCoreTrackId, isTrackId } from '../beat/beat.js'
 import { getSlotSoundCandidates, MASTER_GAIN_DB } from './samples.js'
 import { isSoundId } from './soundLibrary.js'
 import { diag } from './diagnostics.js'
@@ -40,6 +40,11 @@ function settleWithin(promise, ms) {
  * Decoded buffers are shared per sound; each slot gets its own Tone.Player per sound, so
  * two slots using the same sound on the same step are two independent voices (as in export).
  * All voices feed a shared master volume.
+ *
+ * Slots are the four core tracks plus any extra tracks (`extra-<n>`) assigned through
+ * setTrackSounds. retainTracks(trackIds) forgets extra tracks that were removed from the beat.
+ * An extra track added after initialization loads in the background; until it is loaded,
+ * scheduled hits on it are skipped (never thrown), and isReady(track) is false so a tap waits.
  */
 export function createAudioEngine({ tone = Tone, resumeTimeoutMs = 1500 } = {}) {
   let master
@@ -69,7 +74,7 @@ export function createAudioEngine({ tone = Tone, resumeTimeoutMs = 1500 } = {}) 
     master ??= new tone.Volume(MASTER_GAIN_DB).toDestination()
     started = true
     // Resolves once every slot plays its currently assigned sound (or that slot's fallback).
-    await Promise.all(TRACK_IDS.map((track) => ensureSlot(track)))
+    await Promise.all(Object.keys(desired).map((track) => ensureSlot(track)))
     if (disposed) throw new Error('Audio engine has been disposed.')
   }
 
@@ -143,11 +148,29 @@ export function createAudioEngine({ tone = Tone, resumeTimeoutMs = 1500 } = {}) 
     }
   }
 
+  /**
+   * Forget extra tracks that are no longer in the beat (core tracks always stay). Their
+   * voices are kept until dispose, so a hit that is still ringing is never cut off.
+   */
+  function retainTracks(trackIds) {
+    const keep = new Set(trackIds)
+    for (const track of Object.keys(desired)) {
+      if (isCoreTrackId(track) || keep.has(track)) continue
+      delete desired[track]
+      delete resolved[track]
+    }
+  }
+
   // Audio scheduling uses Tone's clock in seconds; input timestamps use milliseconds.
   // Plays the slot's active voice: the assigned sound, or the previous one while it loads.
+  // An extra track whose first sound is still loading after initialization is skipped.
   function trigger(track, audioTimeSeconds) {
     if (!isTrackId(track)) throw new TypeError('Unknown drum track.')
     const key = resolved[track]?.key
+    if (started && !disposed && key === undefined && !isCoreTrackId(track) && desired[track] !== undefined) {
+      diag('extra track still loading; hit skipped', { track })
+      return
+    }
     if (disposed || key === undefined) throw new Error('Initialize audio before triggering a sample.')
     const id = `${track}|${key}`
     const voice = voices.get(id)
@@ -176,8 +199,8 @@ export function createAudioEngine({ tone = Tone, resumeTimeoutMs = 1500 } = {}) 
   // new sound instead of silently playing the old one. Without a track, every slot must be ready.
   function isReady(track) {
     if (disposed || tone.getContext().state !== 'running') return false
-    const slotReady = (id) => resolved[id] !== undefined && resolved[id].soundId === desired[id]
-    return track === undefined ? TRACK_IDS.every(slotReady) : isTrackId(track) && slotReady(track)
+    const slotReady = (id) => desired[id] !== undefined && resolved[id] !== undefined && resolved[id].soundId === desired[id]
+    return track === undefined ? Object.keys(desired).every(slotReady) : isTrackId(track) && slotReady(track)
   }
 
   function dispose() {
@@ -204,6 +227,7 @@ export function createAudioEngine({ tone = Tone, resumeTimeoutMs = 1500 } = {}) 
     stopAll,
     dispose,
     setTrackSounds,
+    retainTracks,
     /** track -> key of the sound each slot plays now (a sound ID, or `fallback:<track>`). */
     getActiveSounds: () => Object.fromEntries(Object.entries(resolved).map(([track, { key }]) => [track, key])),
   })

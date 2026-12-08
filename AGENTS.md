@@ -26,7 +26,7 @@
 - Keep input handling behind a shared adapter or event interface.
 - Browser input and future hardware input must call the same beat, recording, and audio commands.
 - Keep audio scheduling, UI state, beat data, and input adapters separated.
-- Maintain the canonical four-track, sixteen-step beat structure across browser and hardware workflows.
+- Maintain the beat structure across browser and hardware workflows: 4 core tracks (hardware-mapped) plus up to 4 user-added browser tracks, 16 steps each.
 
 ## Current Development Phase
 

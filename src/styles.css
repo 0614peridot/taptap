@@ -344,7 +344,7 @@ input[type="range"]::-moz-range-thumb {
 
 .sequencer th[scope="row"] { text-align: left; padding: 0 var(--space-2) 0 0; }
 .track-name {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--space-2);
   max-width: 100%;
@@ -480,6 +480,42 @@ input[type="range"]::-moz-range-thumb {
 [data-track="snare"] { --track: var(--track-snare); }
 [data-track="hihat"] { --track: var(--track-hihat); }
 [data-track="clap"]  { --track: var(--track-clap); }
+[data-color="peach"] { --track: var(--track-extra-1); }
+[data-color="rose"]  { --track: var(--track-extra-2); }
+[data-color="gold"]  { --track: var(--track-extra-3); }
+[data-color="lilac"] { --track: var(--track-extra-4); }
+
+/* ---------- Extra tracks: remove button and the Add track row ---------- */
+/* 20px visual, 32px hit area via the invisible ::before */
+.track-remove {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 20px; height: 20px;
+  margin-left: auto;
+  padding: 0;
+  flex: none;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: color var(--dur-med) var(--ease-out), background var(--dur-med) var(--ease-out), border-color var(--dur-med) var(--ease-out);
+}
+.track-remove::before { content: ""; position: absolute; inset: -6px; }
+.track-remove svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }
+.track-remove:hover:not(:disabled) { color: var(--color-text); background: var(--color-raised); border-color: var(--track); }
+.track-remove:disabled { cursor: not-allowed; opacity: 0.45; }
+
+.sequencer tfoot td.track-add-cell { padding: var(--space-2) 0 0; text-align: left; }
+.track-add-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+/* Narrow screens: the grid scrolls sideways; keep the button and hint in view and let the hint wrap. */
+@media (max-width: 720px) {
+  .track-add-row { position: sticky; left: 0; max-width: calc(100vw - var(--space-16) - var(--space-2)); }
+}
+.track-add { min-height: 36px; padding: 0 var(--space-4); }
+.track-add .btn-icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.track-add-hint { font-size: var(--text-xs); color: var(--color-text-muted); }
 
 /*
  * Beat grouping: every step cell carries the same total horizontal padding
@@ -638,7 +674,17 @@ td.current-step .step[aria-pressed="true"] { transform: scale(1.06); box-shadow:
   transition: background var(--dur-med) var(--ease-out), color var(--dur-med) var(--ease-out);
 }
 .track-chip { min-width: 0; }
-.track-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Names wrap onto two lines instead of truncating ("✓ Starter Ki…"). */
+.track-chip {
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  white-space: normal;
+  text-align: left;
+  line-height: 1.2;
+  border-radius: var(--radius-md);
+}
+.track-chip-label { min-width: 0; overflow-wrap: anywhere; }
 .track-chip:hover:not(:disabled) { color: var(--color-text); background: var(--color-raised); }
 .track-chip[aria-pressed="true"] {
   color: var(--color-text);

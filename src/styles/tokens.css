@@ -26,6 +26,10 @@
   --red-text: #FF6B7E; /* red that passes AA as text on plum */
   --amber: #FFB547;
   --orchid: #D98BE8;
+  --peach: #FFAB8A;
+  --rose: #F26F9C;
+  --gold: #E3CB5C;
+  --lilac: #A99CF2;
 
   --gradient-warm: linear-gradient(120deg, var(--amber) 0%, var(--orange) 38%, var(--coral) 68%, var(--red) 100%);
 
@@ -34,6 +38,11 @@
   --track-snare: #FF4D6A;
   --track-hihat: var(--amber);
   --track-clap: var(--orchid);
+  /* Extra (user-added, browser-only) rows 5-8, by position */
+  --track-extra-1: var(--peach);
+  --track-extra-2: var(--rose);
+  --track-extra-3: var(--gold);
+  --track-extra-4: var(--lilac);
 
   /* Semantic roles */
   --color-bg: var(--plum-950);

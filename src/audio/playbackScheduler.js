@@ -1,5 +1,5 @@
 import * as Tone from 'tone'
-import { assertValidBeat, getBeatSounds, isTrackId, STEPS_PER_BAR, TRACK_IDS } from '../beat/beat.js'
+import { assertValidBeat, getBeatSounds, getTrackIds, hasTrack, isTrackId, STEPS_PER_BAR } from '../beat/beat.js'
 import { isAudioBlockedError } from './audioEngine.js'
 import { diag } from './diagnostics.js'
 
@@ -24,12 +24,15 @@ export function createPlaybackScheduler({ audio, onState, onAudioState, tone = T
     onState(soloTrack ? { status, step, soloTrack } : { status, step })
   }
 
-  // Every beat change (edit, preset, sound swap) also syncs the slot sounds to the engine,
-  // which loads new sounds in the background and swaps them in once ready.
+  // Every beat change (edit, preset, sound swap, added or removed track) also syncs the slot
+  // sounds to the engine, which loads new sounds in the background and swaps them in once ready.
+  // Removing the track that is being soloed stops the solo preview.
   function setBeat(nextBeat) {
     beat = assertValidBeat(nextBeat)
     audio.setTrackSounds?.(getBeatSounds(beat))
+    audio.retainTracks?.(getTrackIds(beat))
     if (transport) transport.bpm.value = beat.bpm
+    if (soloTrack && status !== 'idle' && !hasTrack(beat, soloTrack)) stop()
   }
 
   // Cancels the transport, including a stop still pending from a finished solo bar.
@@ -69,8 +72,9 @@ export function createPlaybackScheduler({ audio, onState, onAudioState, tone = T
         }
         const step = nextStep
         nextStep = (nextStep + 1) % (loop ? STEPS_PER_BAR : STEPS_PER_BAR + 1)
-        for (const id of track ? [track] : TRACK_IDS) {
-          if (beat.tracks[id][step]) {
+        // The beat is read at each step, so added or removed tracks take effect on the next step.
+        for (const id of track ? [track] : getTrackIds(beat)) {
+          if (beat.tracks[id]?.[step]) {
             if (track) diag('solo step', { track, step, time })
             audio.trigger(id, time)
           }
@@ -115,7 +119,7 @@ export function createPlaybackScheduler({ audio, onState, onAudioState, tone = T
    * Never changes the beat.
    */
   async function previewTrackPattern(track) {
-    if (!isTrackId(track)) throw new TypeError('Unknown drum track.')
+    if (!isTrackId(track) || (beat && !hasTrack(beat, track))) throw new TypeError('Unknown drum track.')
     if (disposed) return
     assertValidBeat(beat)
     diag('previewTrackPattern', { track, status, soloTrack, bpm: beat.bpm })

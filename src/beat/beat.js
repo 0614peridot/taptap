@@ -214,7 +214,7 @@ export function replaceBeatTrack(beat, track, steps) {
   return assertValidBeat({ ...beat, tracks: { ...beat.tracks, [track]: [...steps] } })
 }
 
-/** The ID the next added extra track gets: one above the highest in the beat, so IDs are never reused within it. */
+/** The ID the next added extra track gets: one above the highest extra ID currently in the beat, so a removed ID is not handed out again while higher ones remain. */
 export function nextExtraTrackId(beat) {
   const highest = Math.max(0, ...getExtraTrackIds(beat).map((id) => Number(id.slice('extra-'.length))))
   return `extra-${highest + 1}`

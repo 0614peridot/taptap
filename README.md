@@ -21,7 +21,7 @@ clock alignment, quantization boundaries, rendered control semantics, and sample
 | `src/ui/PromptPanel.jsx` | Beat assistant chat UI (sidebar / bottom sheet) |
 | `src/ai/generateBeatClient.js` | Posts prompts to `/api/generate-beat`, re-validates, loads via `sequencer.loadBeat` |
 | `server/beatGenerator.js` | Server-only Vite plugin: Claude call, schema, validation, error mapping |
-| `src/beat/beat.js` | Canonical beat, track IDs, creation, and validation |
+| `src/beat/beat.js` | Canonical beat, core and extra track IDs, add/remove track, creation, and validation |
 | `src/beat/sequencerController.js` | Shared step, BPM, sound, preset, Play, and Stop commands |
 | `src/beat/recordingController.js` | Isolated one-bar takes, recording states, cancellation, and selected-track commit |
 | `src/audio/audioEngine.js` | Lazy Tone.js sample loading and audio-clock sample commands |
@@ -142,6 +142,43 @@ hit cuts the slot's previous hit; WAV export does the same and uses the same fil
 per slot (`getSlotSoundCandidates` in `src/audio/samples.js`). If a sound cannot load, that
 slot falls back to the procedural kit sample for its track.
 
+## Extra tracks (browser-only)
+
+Below the four core rows, **+ Add track** adds a row, up to 8 rows in total. Each extra
+row has a stable ID (`extra-1`, `extra-2`, …; a new row gets one above the highest current extra ID), its own 16
+steps and a library sound, and the same controls as the core rows (preview, sound
+picker, steps) plus a × button to remove it. Core rows cannot be removed. Extra rows are
+ordered by when they were added and get their own colours (peach, rose, gold, lilac, by
+position). Beats saved without extras stay valid.
+
+```js
+beat.extraTracks = ['extra-1', 'extra-3']           // order of the extra rows
+beat.tracks['extra-1'] = [true, false, ...]          // 16 Booleans, like core rows
+beat.sounds['extra-1'] = 'perc-conga'
+```
+
+Shared commands, locked while recording like every other edit:
+
+- `sequencer.addTrack(soundId?)` returns the new track ID (or `null` at 8 tracks or while
+  recording). Without a sound it picks the first unused percussion sound, then melodic.
+- `sequencer.removeTrack(trackId)` removes an extra track. Removing the selected track
+  selects Kick; removing a row that is being soloed stops the preview.
+- `toggleStep`, `setTrackSound`, `clearTrack`, `previewTrackPattern`, recording, the Tap
+  Pad, live playback and WAV export all work for extra tracks, with the same per-sound
+  gain and one-voice-per-row choking. An extra row whose sound fails to load falls back to
+  the procedural kit sample closest to its sound's category.
+
+**Hardware note.** Hardware (planned for Week 3) stays mapped to the four core tracks
+(`kick`, `snare`, `hihat`, `clap`, `CORE_TRACK_IDS`). Extra tracks are browser-only for
+now: only the browser UI adds, removes, selects or records into them. The shared input
+command (`handleTap`) accepts extra-track IDs so the Tap Pad can record into them, but a
+hardware adapter should only send core IDs.
+
+**Headroom.** The master stays at -6 dB with up to 8 rows. The starter kit plus the four
+default extra sounds all hitting on one step peak at about -1.6 dBFS. Stacking many loud
+low-end sounds (for example 6-8 kicks or 808s) on the same step can exceed 0 dBFS; export
+then hard-clips at full scale and live playback clips in the browser.
+
 For the future AI chat: `getSoundCatalogForPrompt()` lists every sound ID by category for
 a prompt, and `normalizeGeneratedBeat(json)` turns model output into a canonical beat (or
 readable errors) that can be passed to `sequencer.loadBeat`.
@@ -150,7 +187,9 @@ readable errors) that can be passed to `sequencer.loadBeat`.
 
 The **Beat assistant** (left sidebar on wide screens, a "Beat assistant" button and bottom
 sheet on phones) turns a description such as "industrial techno" or "slow acid groove with
-piano" into a beat: a name, a BPM, one library sound per row and a 4×16 pattern. The beat
+piano" into a beat: a name, a BPM, one library sound per row and a 4×16 pattern, plus up to four
+optional extra rows (`extraTracks: [{ sound, pattern }]`) for richer genres. Loading a
+generated beat replaces any extra rows you had. The beat
 loads into the sequencer, where you can keep editing it. Earlier replies have a
 "Load again" button.
 
