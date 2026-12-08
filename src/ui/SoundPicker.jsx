@@ -54,11 +54,12 @@ export function SoundPicker({ soundId, slotName, disabled = false, onSelect }) {
     if (id !== soundId) onSelect(id)
   }
 
-  // Focus the list and scroll the active option into view when opening.
+  // Focus the list and center the current sound when opening.
   useLayoutEffect(() => {
     if (!open) return
     listRef.current?.focus({ preventScroll: true })
-  }, [open])
+    document.getElementById(optionId(soundId))?.scrollIntoView({ block: 'center' })
+  }, [open, soundId, optionId])
   useEffect(() => {
     if (!open) return
     document.getElementById(optionId(activeId))?.scrollIntoView({ block: 'nearest' })

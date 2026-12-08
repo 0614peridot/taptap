@@ -1,4 +1,4 @@
-import { isTrackId } from './beat.js'
+import { hasTrack } from './beat.js'
 import { quantizeTaps } from '../quantization/timing.js'
 
 /** A take is isolated until completion; Stop never mutates the existing beat. */
@@ -16,7 +16,7 @@ export function createRecordingController({ scheduler, sequencer, onState }) {
 
   async function record(track) {
     if (disposed || take) return
-    if (!isTrackId(track)) throw new TypeError('Unknown drum track.')
+    if (!hasTrack(sequencer.getBeat(), track)) throw new TypeError('Unknown drum track.')
     sequencer.stop()
     const run = ++generation
     const bpm = sequencer.getBeat().bpm

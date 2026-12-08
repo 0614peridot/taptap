@@ -18,13 +18,20 @@ clock alignment, quantization boundaries, rendered control semantics, and sample
 | Module | Responsibility |
 | --- | --- |
 | `src/App.jsx` | Minimal React UI and UI-owned beat state |
+| `src/ui/PromptPanel.jsx` | Beat assistant chat UI (sidebar / bottom sheet) |
+| `src/ai/generateBeatClient.js` | Posts prompts to `/api/generate-beat`, re-validates, loads via `sequencer.loadBeat` |
+| `server/beatGenerator.js` | Server-only Vite plugin: Claude call, schema, validation, error mapping |
 | `src/beat/beat.js` | Canonical beat, track IDs, creation, and validation |
-| `src/beat/sequencerController.js` | Shared step, BPM, Play, and Stop commands |
+| `src/beat/sequencerController.js` | Shared step, BPM, sound, preset, Play, and Stop commands |
 | `src/beat/recordingController.js` | Isolated one-bar takes, recording states, cancellation, and selected-track commit |
 | `src/audio/audioEngine.js` | Lazy Tone.js sample loading and audio-clock sample commands |
 | `src/audio/playbackScheduler.js` | One Tone transport, sixteenth-note scheduling, loop, and playhead |
 | `src/audio/recordingScheduler.js` | Audio-clock count-in, aligned capture window, and phase progress |
-| `src/audio/samples.js` | Deployment-base-aware mapping to the four local WAV files |
+| `src/audio/soundLibrary.js` | Shared sound library (ID, label, category, file, gain) and prompt catalog |
+| `src/audio/samples.js` | Deployment-base-aware resolution of a slot's sound (and its fallback) to a file and gain |
+| `src/beat/presets.js` | Sample beats: BPM, four slot sounds and the 4 × 16 pattern |
+| `src/beat/generatedBeat.js` | `normalizeGeneratedBeat()` validator for beats made outside the app (future AI chat) |
+| `src/ui/SoundPicker.jsx` | Per-row sound picker (listbox grouped by category) |
 | `src/input/inputController.js` | Shared `handleTap` command for every input adapter |
 | `src/input/trackpadAdapter.js` | Primary `pointerdown` translation; no raw trackpad sensing |
 | `src/input/tapPreviewController.js` | Shared immediate tap feedback, audio activation, and preview command |
@@ -98,13 +105,98 @@ internal sequencer scrolling at 390 px width. Live audible playback, MacBook Tap
 to Click, and cross-browser compatibility still need manual verification; these
 are not claimed by the automated tests or the headless layout audit.
 
+## Sound library and presets
+
+The four rows are fixed slots with canonical IDs (`kick`, `snare`, `hihat`, `clap`), so
+hardware can address them, but each slot can play any sound from the library. The beat
+stores the choice next to its steps:
+
+```js
+beat.sounds = { kick: 'kick-808', snare: 'snare-tight', hihat: 'hat-closed', clap: 'acid-stab-c' }
+```
+
+`createBeat()` assigns the starter kit (`starter-kick`, `starter-snare`, `starter-hihat`,
+`starter-clap`); `assertValidBeat` rejects unknown sound IDs. Beats saved before `sounds`
+existed stay valid and get those defaults (`normalizeBeat`, used by the sequencer).
+
+The library (`src/audio/soundLibrary.js`) holds 43 fixed-pitch one-shots in eight
+categories: Kicks, Snares, Hats, Claps, Percussion, Acid (303-style stabs at C, E♭, F
+and G, all in C minor), Industrial and Melodic (piano, electric piano, house stab,
+strings, organ, pluck, bell, sub bass). The UI shows the sound name per row; the row's
+colour stays the slot identity.
+
+Shared commands (browser now, hardware later), all locked while recording:
+
+- `sequencer.setTrackSound(trackId, soundId)` changes one slot's sound, stopped or playing.
+- `sequencer.loadPreset(presetId)` loads a sample beat (BPM, sounds and pattern).
+- `sequencer.loadBeat(beat)` loads any valid beat.
+
+Presets (`src/beat/presets.js`): Starter Beat 92, Boom Bap 90, Deep House 124, Warehouse
+Techno 130, Industrial Techno 136, Acid House 126, Trap 140, Lo-fi Chill 80, Drum & Bass 172
+and Piano House 122 BPM.
+
+Live playback loads sounds on demand: audio activation preloads the four assigned sounds,
+and choosing a new sound loads it in the background. While it loads, the slot keeps
+playing its previous sound; a tap waits for the new one. Each slot is one voice, so a new
+hit cuts the slot's previous hit; WAV export does the same and uses the same file and gain
+per slot (`getSlotSoundCandidates` in `src/audio/samples.js`). If a sound cannot load, that
+slot falls back to the procedural kit sample for its track.
+
+For the future AI chat: `getSoundCatalogForPrompt()` lists every sound ID by category for
+a prompt, and `normalizeGeneratedBeat(json)` turns model output into a canonical beat (or
+readable errors) that can be passed to `sequencer.loadBeat`.
+
+## AI beat assistant
+
+The **Beat assistant** (left sidebar on wide screens, a "Beat assistant" button and bottom
+sheet on phones) turns a description such as "industrial techno" or "slow acid groove with
+piano" into a beat: a name, a BPM, one library sound per row and a 4×16 pattern. The beat
+loads into the sequencer, where you can keep editing it. Earlier replies have a
+"Load again" button.
+
+How it works:
+
+1. `src/ui/PromptPanel.jsx` sends the prompt through `src/ai/generateBeatClient.js`, which
+   POSTs `{ prompt }` to `/api/generate-beat`.
+2. `server/beatGenerator.js` (a Vite plugin registered in `vite.config.js`) calls Claude
+   Opus 5.5 (`claude-opus-5-5`) with the Anthropic SDK. It uses structured outputs (a JSON
+   schema whose sound fields only allow library IDs), low effort, and a cached system
+   prompt that contains the sound catalog and genre guidance. Server-side refusal fallback
+   is enabled.
+3. The reply is checked: BPM is clamped to 60–180, then `normalizeGeneratedBeat` and
+   `assertValidBeat` run on the server and again in the browser. An invalid beat is never
+   loaded; the error shows in the chat and the current beat stays as it was.
+4. The beat loads through `sequencer.loadBeat`, so it is blocked while recording, like
+   presets. Playback is not stopped, which is also what loading a preset does.
+
+Setup: put your key in `.env.local` in the project root (git-ignored), then restart the
+server:
+
+```sh
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+The key is read only on the server side. It has no `VITE_` prefix and is never included in
+the browser bundle. The assistant only works with `npm run dev` or `npm run preview`,
+because those commands run the `/api/generate-beat` route. A static host (just `dist/`)
+would need its own server or serverless function for that route. Without a key, the chat
+explains what to add.
+
+Cost: each generation is one Claude Opus 5.5 request (about 2K input tokens, mostly the
+cached system prompt, and a few hundred output tokens). At $4 / $20 per million input /
+output tokens, that is roughly 1–3 US cents per beat, and less when the prompt cache is warm.
+
 ## Audio assets
 
-The default sound set is the starter kit in `public/sounds/kits/starter/`; the original
-procedural samples remain at `public/sounds/kits/procedural/` as a fallback. Both live
-playback and WAV export resolve the manifest in `src/audio/samples.js`. To roll back, set
-`ACTIVE_KIT_ID` to `'procedural'` there (no other change needed); if the starter kit fails
-to load, the app falls back to the procedural kit automatically. Per-track and master
-gain are also configured in that file. No external sound
-download or runtime CDN is needed. See [asset provenance and CC0 dedication](public/sounds/LICENSE.md).
-Regenerate them with `npm run generate:sounds`.
+The library sounds in `public/sounds/library/<category>/` are original synthesized
+one-shots (mono, 44.1 kHz, 16-bit, peak −1 dBFS), dedicated to CC0. Regenerate them with
+`npm run generate:library`; the script is deterministic and rewrites
+`public/sounds/library/SOURCES.md` with per-file checksums. See
+[the library license](public/sounds/library/LICENSE.md).
+
+The starter kit in `public/sounds/kits/starter/` provides the default `starter-*` sounds;
+the original procedural samples remain at `public/sounds/kits/procedural/` as the per-slot
+fallback. Mix gain per sound lives in the library; master headroom and kit gains live in
+`src/audio/samples.js`. No external sound download or runtime CDN is needed. See
+[asset provenance and CC0 dedication](public/sounds/LICENSE.md). Regenerate the procedural
+kit with `npm run generate:sounds`.

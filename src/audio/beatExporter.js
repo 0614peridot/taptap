@@ -1,4 +1,4 @@
-import { assertValidBeat, TRACK_IDS } from '../beat/beat.js'
+import { assertValidBeat, getTrackIds } from '../beat/beat.js'
 import { dbToGain, MASTER_GAIN_DB, resolveBeatSoundCandidates } from './samples.js'
 
 export const EXPORT_DURATIONS_SECONDS = Object.freeze([15, 30, 60])
@@ -6,7 +6,7 @@ export const EXPORT_SAMPLE_RATE = 44_100
 
 export function hasActiveSteps(beat) {
   assertValidBeat(beat)
-  return TRACK_IDS.some((track) => beat.tracks[track].some(Boolean))
+  return getTrackIds(beat).some((track) => beat.tracks[track].some(Boolean))
 }
 
 export function createExportSchedule(beat, durationSeconds) {
@@ -14,12 +14,13 @@ export function createExportSchedule(beat, durationSeconds) {
   assertExportDuration(durationSeconds)
   const stepDurationSeconds = 60 / beat.bpm / 4
   const events = []
+  const trackIds = getTrackIds(beat)
 
   for (let absoluteStep = 0; ; absoluteStep += 1) {
     const timeSeconds = absoluteStep * stepDurationSeconds
     if (timeSeconds >= durationSeconds) break
     const step = absoluteStep % beat.stepsPerBar
-    for (const track of TRACK_IDS) {
+    for (const track of trackIds) {
       if (beat.tracks[track][step]) events.push({ track, timeSeconds })
     }
   }
@@ -85,7 +86,7 @@ export async function renderBeatToWav({
   const master = context.createGain()
   master.gain.value = dbToGain(MASTER_GAIN_DB)
   master.connect(context.destination)
-  const trackGains = Object.fromEntries(TRACK_IDS.map((track) => {
+  const trackGains = Object.fromEntries(getTrackIds(beat).map((track) => {
     const gain = context.createGain()
     gain.gain.value = dbToGain(voices[track].gainDb)
     gain.connect(master)
@@ -123,7 +124,7 @@ async function loadSlotBuffers({ beat, fetchImpl, context }) {
     return decoded.get(url)
   }
   const candidatesByTrack = resolveBeatSoundCandidates(beat)
-  return Object.fromEntries(await Promise.all(TRACK_IDS.map(async (track) => {
+  return Object.fromEntries(await Promise.all(getTrackIds(beat).map(async (track) => {
     let lastError
     for (const candidate of candidatesByTrack[track]) {
       try {

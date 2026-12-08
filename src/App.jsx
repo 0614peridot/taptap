@@ -3,6 +3,8 @@ import { getPresetList } from './beat/presets.js'
 import { createBeat, getBeatSounds, MAX_BPM, MIN_BPM, TRACKS } from './beat/beat.js'
 import { getSound } from './audio/soundLibrary.js'
 import { SoundPicker } from './ui/SoundPicker.jsx'
+import { PromptPanel } from './ui/PromptPanel.jsx'
+import { createBeatPromptController } from './ai/generateBeatClient.js'
 import { createAudioEngine } from './audio/audioEngine.js'
 import { createPlaybackScheduler } from './audio/playbackScheduler.js'
 import { createRecordingScheduler } from './audio/recordingScheduler.js'
@@ -75,6 +77,8 @@ export default function App() {
       preview,
       sequencer,
       recorder,
+      // AI beats load through sequencer.loadBeat, so the recording lock applies as for presets.
+      assistant: createBeatPromptController({ sequencer, isRecording: () => recorder.isActive() }),
       stop() { recorder.stop(); sequencer.stop() },
       pointer: createTrackpadAdapter({ input: preview, getSelectedTrack: () => selectedTrackRef.current }),
       previewButtons: createPreviewButtonAdapter({
@@ -199,11 +203,9 @@ export default function App() {
         </div>
 
         <div className="status-row">
+          {/* The workflow status is announced to assistive tech only; the controls show it visually. */}
+          <p className="workflow-status sr-only" role="status" aria-live="polite" aria-atomic="true">{statusText}</p>
           <div className="status-line">
-            <p className={`workflow-status ${isRecording ? 'capture-active' : isPlaying ? 'playing-active' : ''}`} role="status" aria-live="polite" aria-atomic="true">
-              <span className="status-light" aria-hidden="true" />
-              {isRecording && <span aria-hidden="true">{recording.status === 'recording' ? '● ' : '◷ '}</span>}{statusText}
-            </p>
             <div className="preset-picker">
               <label htmlFor="preset">Sample beat</label>
               <select id="preset" value={presetId} disabled={isRecording} onChange={(event) => setPresetId(event.target.value)}>
@@ -250,49 +252,13 @@ export default function App() {
             ))}</tbody>
           </table>
         </div>
-
-        <div className="export-controls" aria-labelledby="export-title">
-          <div className="export-copy">
-            <h3 id="export-title">Download this beat</h3>
-            <p
-              id="export-status"
-              className={exportState.status === 'error' ? 'audio-error' : 'export-status'}
-              role={exportState.status === 'error' ? 'alert' : 'status'}
-              aria-live="polite"
-            >
-              {!hasActiveSteps(beat)
-                ? 'Add at least one active step before downloading your beat.'
-                : isRecording
-                  ? 'Finish or stop recording before downloading.'
-                  : exportState.message || 'Choose a length, then download an exact-duration WAV file.'}
-            </p>
-          </div>
-          <div className="export-actions">
-            <label htmlFor="export-duration">Length</label>
-            <select
-              id="export-duration"
-              value={exportDuration}
-              disabled={exportState.status === 'rendering'}
-              onChange={(event) => {
-                setExportDuration(Number(event.target.value))
-                setExportState({ status: 'idle', message: '' })
-              }}
-            >
-              {EXPORT_DURATIONS_SECONDS.map((seconds) => (
-                <option key={seconds} value={seconds}>{seconds} seconds</option>
-              ))}
-            </select>
-            <button
-              type="button"
-              disabled={!hasActiveSteps(beat) || isRecording || exportState.status === 'rendering'}
-              aria-describedby="export-status"
-              onClick={() => void downloadBeat()}
-            >
-              {exportState.status === 'rendering' ? 'Rendering WAV…' : 'Download Beat'}
-            </button>
-          </div>
-        </div>
       </section>
+
+      {/* Source order (sequencer, chat, Tap Pad, download) is the mobile order; CSS grid areas
+          place the chat in the left column on desktop. */}
+      <PromptPanel disabled={isRecording}
+        onGenerate={(prompt) => controls.current?.assistant.generate(prompt) ?? Promise.resolve({ ok: false, error: 'The app is still starting.' })}
+        onLoadBeat={(nextBeat) => controls.current?.assistant.loadBeat(nextBeat) ?? { ok: false, error: 'The app is still starting.' }} />
 
       <section className="panel tap-panel" aria-labelledby="tap-title">
         <div className="panel-head">
@@ -341,6 +307,50 @@ export default function App() {
         </p>
         {audioState.error && <p className="audio-error" role="alert">{audioState.error}</p>}
         <p className="pad-hint" id="pad-hint">Keep the cursor over the pad. Enable macOS Tap to Click or physically click. Focus the pad and press Space or Enter to tap with your keyboard.</p>
+      </section>
+
+      <section className="panel export-panel">
+        <div className="export-controls" aria-labelledby="export-title">
+          <div className="export-copy">
+            <h3 id="export-title">Download this beat</h3>
+            <p
+              id="export-status"
+              className={exportState.status === 'error' ? 'audio-error' : 'export-status'}
+              role={exportState.status === 'error' ? 'alert' : 'status'}
+              aria-live="polite"
+            >
+              {!hasActiveSteps(beat)
+                ? 'Add at least one active step before downloading your beat.'
+                : isRecording
+                  ? 'Finish or stop recording before downloading.'
+                  : exportState.message || 'Choose a length, then download an exact-duration WAV file.'}
+            </p>
+          </div>
+          <div className="export-actions">
+            <label htmlFor="export-duration">Length</label>
+            <select
+              id="export-duration"
+              value={exportDuration}
+              disabled={exportState.status === 'rendering'}
+              onChange={(event) => {
+                setExportDuration(Number(event.target.value))
+                setExportState({ status: 'idle', message: '' })
+              }}
+            >
+              {EXPORT_DURATIONS_SECONDS.map((seconds) => (
+                <option key={seconds} value={seconds}>{seconds} seconds</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={!hasActiveSteps(beat) || isRecording || exportState.status === 'rendering'}
+              aria-describedby="export-status"
+              onClick={() => void downloadBeat()}
+            >
+              {exportState.status === 'rendering' ? 'Rendering WAV…' : 'Download Beat'}
+            </button>
+          </div>
+        </div>
       </section>
     </main>
   )
