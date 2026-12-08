@@ -1,0 +1,121 @@
+/*
+ * Design tokens — the single source of truth for color, type, spacing,
+ * radii, elevation and motion. Components must reference these variables
+ * instead of hardcoding values.
+ */
+:root {
+  /* Plum surfaces (near-black with a faint plum undertone) */
+  --plum-950: #0F0A10; /* page background */
+  --plum-900: #181119; /* panel */
+  --plum-850: #211822; /* raised: controls, empty steps */
+  --plum-800: #2B202D; /* raised hover */
+  --plum-700: #3B2E3D; /* hairline border */
+  --plum-600: #52435A; /* strong border */
+  --plum-500: #7B6A80; /* control outline (3:1 on panel) */
+
+  /* Text on plum */
+  --ink-100: #F7F1F4;  /* primary text   16.6:1 on panel */
+  --ink-300: #CFC3D2;  /* secondary text 10.9:1 on panel */
+  --ink-500: #A798AB;  /* muted text      6.8:1 on panel */
+  --ink-on-accent: #0F0A10; /* text placed on accent fills */
+
+  /* Warm accents */
+  --orange: #FF6A3D;
+  --coral: #FF5A5F;
+  --red: #E8344E;
+  --red-text: #FF6B7E; /* red that passes AA as text on plum */
+  --amber: #FFB547;
+  --orchid: #D98BE8;
+
+  --gradient-warm: linear-gradient(120deg, var(--amber) 0%, var(--orange) 38%, var(--coral) 68%, var(--red) 100%);
+
+  /* Track identities */
+  --track-kick: var(--orange);
+  --track-snare: #FF4D6A;
+  --track-hihat: var(--amber);
+  --track-clap: var(--orchid);
+
+  /* Semantic roles */
+  --color-bg: var(--plum-950);
+  --color-panel: var(--plum-900);
+  --color-raised: var(--plum-850);
+  --color-raised-hover: var(--plum-800);
+  --color-border: var(--plum-700);
+  --color-border-strong: var(--plum-600);
+  --color-control-outline: var(--plum-500);
+  --color-text: var(--ink-100);
+  --color-text-secondary: var(--ink-300);
+  --color-text-muted: var(--ink-500);
+  --color-primary: var(--orange);
+  --color-playhead: var(--amber);
+  --color-record: var(--red);
+  --color-focus: var(--amber);
+  --color-error-bg: #2A1018;
+
+  /* Translucent tints derived from the palette */
+  --tint-warm-08: rgb(255 106 61 / 0.08);
+  --tint-warm-16: rgb(255 106 61 / 0.16);
+  --tint-red-14: rgb(232 52 78 / 0.14);
+  --tint-amber-12: rgb(255 181 71 / 0.12);
+  --tint-plum-glow: rgb(123 106 128 / 0.16);
+  --shade-deep: rgb(4 2 5 / 0.6);
+  --shade-plum-50: rgb(15 10 16 / 0.5);
+  --tint-ink-04: rgb(247 241 244 / 0.035);
+  --tint-ink-06: rgb(247 241 244 / 0.06);
+  --tint-ink-10: rgb(247 241 244 / 0.1);
+
+  /* Typography */
+  --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --font-ui: 'Avenir Next', Avenir, 'Nunito Sans', system-ui, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --display-sm: 1.75rem;
+  --display-md: 2.5rem;
+  --display-lg: 3.5rem;
+  --heading-lg: 1.875rem; /* panel headings (h2) — 75% of former 40px */
+  --heading-sm: 1.3125rem; /* sub-panel headings (h3), mobile h2 — 75% of former 28px */
+  --display-xl: clamp(5rem, 12vw, 9rem);
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --tracking-caps: 0.16em;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-2-5: 0.625rem; /* 10px */
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-panel: 0 1px 0 var(--tint-ink-04) inset, 0 24px 60px -24px var(--shade-deep);
+  --shadow-raised: 0 1px 0 var(--tint-ink-06) inset, 0 6px 14px -6px var(--shade-deep);
+  --shadow-pressed: 0 2px 10px -2px var(--shade-deep) inset;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 90ms;
+  --dur-med: 180ms;
+
+  /* Layout */
+  --content-max: 1280px;
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
+}

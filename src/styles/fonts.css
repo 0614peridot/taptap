@@ -1,0 +1,30 @@
+/*
+ * Self-hosted web fonts (latin subset, woff2).
+ * Instrument Serif — SIL Open Font License 1.1, see src/assets/fonts/OFL-InstrumentSerif.txt
+ * Nunito Sans      — SIL Open Font License 1.1, see src/assets/fonts/OFL-NunitoSans.txt
+ * Avenir / Avenir Next are commercial system fonts and are NOT bundled; they are
+ * referenced by name in the font stack only (see --font-ui in tokens.css).
+ */
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/InstrumentSerif-Regular-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/InstrumentSerif-Italic-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../assets/fonts/NunitoSans-Variable-latin.woff2') format('woff2');
+}

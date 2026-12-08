@@ -1,0 +1,379 @@
+{
+  "generated": "2026-11-28T23:48:26.553Z",
+  "kit": {
+    "kick": {
+      "source": "sonic-pi/bd_fat.flac",
+      "sourceSha256": "3c53f83cd05d8bf3f58542f1a510c31e755097cd0d727902f6199e725b42120c",
+      "outputSha256": "62a7f16ff0b8580e2155a4e54a4170a036eb5e778c270e497b5bd93107311a96",
+      "notes": [
+        "source 44100 Hz, 1 ch",
+        "removed DC offset 0.00103",
+        "trimmed 0.0 ms of leading silence",
+        "fade-in not needed (starts near zero)",
+        "cut at 230.5 ms with 8 ms raised-cosine fade-out",
+        "gain 5.07 dB to reach -1 dBFS peak"
+      ],
+      "metrics": {
+        "durationMs": 230.5,
+        "peakDb": -1,
+        "dcOffset": 0.00029,
+        "dcDb": -70.7,
+        "clippedSamples": 0,
+        "leadingSilenceMs": 0.02,
+        "firstAbove_m60dBMs": 0,
+        "decayTo_m40dB_ms": 220,
+        "decayTo_m60dB_ms": 231,
+        "endRmsDb": -43.4,
+        "lastSample": 0,
+        "bands": {
+          "lt120": 0.999,
+          "120-500": 0.001,
+          "500-2k": 0,
+          "2k-6k": 0,
+          "gt6k": 0
+        },
+        "centroidHz": 53,
+        "attackBands": {
+          "lt120": 0.758,
+          "120-500": 0.241,
+          "500-2k": 0.001,
+          "2k-6k": 0,
+          "gt6k": 0
+        }
+      },
+      "checks": {
+        "mono": true,
+        "rate44100": true,
+        "pcm16": true,
+        "duration": true,
+        "leadingSilence": true,
+        "dcSmall": true,
+        "noClipping": true,
+        "peakNearMinus1": true,
+        "endsAtZero": true
+      }
+    },
+    "snare": {
+      "source": "tr808-fischer/SD5050.WAV",
+      "sourceSha256": "6dcbf8acd5cee6d6b7955d26c6b57d8ca413f1ae1c7caafaaec780d83f08d712",
+      "outputSha256": "57ae3cd7e767edef3162e1e7a8c79ce4dfa460ce380cda7f78c3086062f47b09",
+      "notes": [
+        "source 44100 Hz, 1 ch",
+        "DC offset -0.00002 below threshold, left untouched",
+        "trimmed 0.0 ms of leading silence",
+        "fade-in not needed (starts near zero)",
+        "cut at 140.2 ms with 8 ms raised-cosine fade-out",
+        "gain 2.99 dB to reach -1 dBFS peak"
+      ],
+      "metrics": {
+        "durationMs": 140.2,
+        "peakDb": -1,
+        "dcOffset": -0.00003,
+        "dcDb": -90.1,
+        "clippedSamples": 0,
+        "leadingSilenceMs": 0.16,
+        "firstAbove_m60dBMs": 0,
+        "decayTo_m40dB_ms": 105,
+        "decayTo_m60dB_ms": 135,
+        "endRmsDb": -54.9,
+        "lastSample": 0,
+        "bands": {
+          "lt120": 0,
+          "120-500": 0.519,
+          "500-2k": 0.033,
+          "2k-6k": 0.314,
+          "gt6k": 0.135
+        },
+        "centroidHz": 2520,
+        "attackBands": {
+          "lt120": 0,
+          "120-500": 0.608,
+          "500-2k": 0.02,
+          "2k-6k": 0.263,
+          "gt6k": 0.108
+        }
+      },
+      "checks": {
+        "mono": true,
+        "rate44100": true,
+        "pcm16": true,
+        "duration": true,
+        "leadingSilence": true,
+        "dcSmall": true,
+        "noClipping": true,
+        "peakNearMinus1": true,
+        "endsAtZero": true
+      }
+    },
+    "hihat": {
+      "source": "tr808-fischer/CH.WAV",
+      "sourceSha256": "c9f30ff2b4d73b03f41960e504e03c54e9a59697af666fe4d155bab9cd1ccae6",
+      "outputSha256": "7b05bae4f5c9e9476e96476b999aa5f0caf69430784cf7813df8994e0a88ed43",
+      "notes": [
+        "source 44100 Hz, 1 ch",
+        "DC offset -0.00003 below threshold, left untouched",
+        "trimmed 0.0 ms of leading silence",
+        "fade-in not needed (starts near zero)",
+        "cut at 75.1 ms with 8 ms raised-cosine fade-out",
+        "gain 4.04 dB to reach -1 dBFS peak"
+      ],
+      "metrics": {
+        "durationMs": 75.1,
+        "peakDb": -1,
+        "dcOffset": -0.00003,
+        "dcDb": -89.5,
+        "clippedSamples": 0,
+        "leadingSilenceMs": 0.14,
+        "firstAbove_m60dBMs": 0.02,
+        "decayTo_m40dB_ms": 55,
+        "decayTo_m60dB_ms": 70,
+        "endRmsDb": -64.4,
+        "lastSample": 0,
+        "bands": {
+          "lt120": 0,
+          "120-500": 0,
+          "500-2k": 0,
+          "2k-6k": 0.031,
+          "gt6k": 0.969
+        },
+        "centroidHz": 11090,
+        "attackBands": {
+          "lt120": 0,
+          "120-500": 0,
+          "500-2k": 0,
+          "2k-6k": 0.03,
+          "gt6k": 0.97
+        }
+      },
+      "checks": {
+        "mono": true,
+        "rate44100": true,
+        "pcm16": true,
+        "duration": true,
+        "leadingSilence": true,
+        "dcSmall": true,
+        "noClipping": true,
+        "peakNearMinus1": true,
+        "endsAtZero": true
+      }
+    },
+    "clap": {
+      "source": "body-percussion/handclap_vl2_rr1.wav",
+      "sourceSha256": "7dd4e67b8061cebffd4d606979c7cac6bf4fcb79ab8f1e0d5cd7e0e31792bbf4",
+      "outputSha256": "ebc429b9649dbba3371aa09cdfbf8ebed758d9a2c8c6d7b9c5bcd2c556552f89",
+      "notes": [
+        "source 44100 Hz, 2 ch",
+        "DC offset -0.00001 below threshold, left untouched",
+        "trimmed 0.7 ms of leading silence",
+        "fade-in not needed (starts near zero)",
+        "cut at 385.7 ms with 8 ms raised-cosine fade-out",
+        "gain 9.63 dB to reach -1 dBFS peak"
+      ],
+      "metrics": {
+        "durationMs": 385.7,
+        "peakDb": -1,
+        "dcOffset": -0.00007,
+        "dcDb": -83.2,
+        "clippedSamples": 0,
+        "leadingSilenceMs": 0.73,
+        "firstAbove_m60dBMs": 0,
+        "decayTo_m40dB_ms": 246,
+        "decayTo_m60dB_ms": 381,
+        "endRmsDb": -52.7,
+        "lastSample": 0,
+        "bands": {
+          "lt120": 0.028,
+          "120-500": 0.016,
+          "500-2k": 0.412,
+          "2k-6k": 0.471,
+          "gt6k": 0.074
+        },
+        "centroidHz": 2729,
+        "attackBands": {
+          "lt120": 0.001,
+          "120-500": 0.02,
+          "500-2k": 0.443,
+          "2k-6k": 0.376,
+          "gt6k": 0.159
+        }
+      },
+      "checks": {
+        "mono": true,
+        "rate44100": true,
+        "pcm16": true,
+        "duration": true,
+        "leadingSilence": true,
+        "dcSmall": true,
+        "noClipping": true,
+        "peakNearMinus1": true,
+        "endsAtZero": true
+      }
+    }
+  },
+  "alternates": {
+    "kick_808": {
+      "source": "tr808-fischer/BD5025.WAV",
+      "sourceSha256": "e03a495e6c436554bffbffea88f21232a425b32a958b7cb6b24d65a0cb396593",
+      "outputSha256": "2204b73198492a9d6518cd0c796cdbb26bce2ced0015c984a79a124a53457cff",
+      "notes": [
+        "source 44100 Hz, 1 ch",
+        "DC offset -0.00002 below threshold, left untouched",
+        "trimmed 0.0 ms of leading silence",
+        "fade-in not needed (starts near zero)",
+        "cut at 270.6 ms with 8 ms raised-cosine fade-out",
+        "gain 3.06 dB to reach -1 dBFS peak"
+      ],
+      "metrics": {
+        "durationMs": 270.6,
+        "peakDb": -1,
+        "dcOffset": -0.00005,
+        "dcDb": -85.4,
+        "clippedSamples": 0,
+        "leadingSilenceMs": 0.14,
+        "firstAbove_m60dBMs": 0,
+        "decayTo_m40dB_ms": 220,
+        "decayTo_m60dB_ms": 271,
+        "endRmsDb": -52.4,
+        "lastSample": 0,
+        "bands": {
+          "lt120": 1,
+          "120-500": 0,
+          "500-2k": 0,
+          "2k-6k": 0,
+          "gt6k": 0
+        },
+        "centroidHz": 50,
+        "attackBands": {
+          "lt120": 0.992,
+          "120-500": 0.008,
+          "500-2k": 0,
+          "2k-6k": 0,
+          "gt6k": 0
+        }
+      }
+    },
+    "clap_808": {
+      "source": "tr808-fischer/CP.WAV",
+      "sourceSha256": "376429bb81cb48d1f392a11cd066c32ffb7883d445b2488704ea52e46bb08286",
+      "outputSha256": "717ea24e79597568f44f145b5793200704cdad5110448ae62f278162f10b2e68",
+      "notes": [
+        "source 44100 Hz, 1 ch",
+        "DC offset 0.00001 below threshold, left untouched",
+        "trimmed 0.0 ms of leading silence",
+        "fade-in not needed (starts near zero)",
+        "cut at 425.7 ms with 8 ms raised-cosine fade-out",
+        "gain 1.95 dB to reach -1 dBFS peak"
+      ],
+      "metrics": {
+        "durationMs": 425.7,
+        "peakDb": -1,
+        "dcOffset": 0.00014,
+        "dcDb": -77.4,
+        "clippedSamples": 0,
+        "leadingSilenceMs": 0.14,
+        "firstAbove_m60dBMs": 0,
+        "decayTo_m40dB_ms": 220,
+        "decayTo_m60dB_ms": 421,
+        "endRmsDb": -53.3,
+        "lastSample": 0,
+        "bands": {
+          "lt120": 0.001,
+          "120-500": 0.006,
+          "500-2k": 0.743,
+          "2k-6k": 0.208,
+          "gt6k": 0.042
+        },
+        "centroidHz": 1927,
+        "attackBands": {
+          "lt120": 0,
+          "120-500": 0.001,
+          "500-2k": 0.73,
+          "2k-6k": 0.217,
+          "gt6k": 0.053
+        }
+      }
+    },
+    "snare_sd2575": {
+      "source": "tr808-fischer/SD2575.WAV",
+      "sourceSha256": "7f591eaeffa2e65e01b5e22240323e8cfcce3bce3c82ac83d0b655c4b6dbe976",
+      "outputSha256": "64b1f68162e1f05227653f3c67ff1af2f82cac46f9cb460e425d9bacb0888e76",
+      "notes": [
+        "source 44100 Hz, 1 ch",
+        "DC offset -0.00003 below threshold, left untouched",
+        "trimmed 0.0 ms of leading silence",
+        "fade-in not needed (starts near zero)",
+        "cut at 155.2 ms with 8 ms raised-cosine fade-out",
+        "gain 1.66 dB to reach -1 dBFS peak"
+      ],
+      "metrics": {
+        "durationMs": 155.2,
+        "peakDb": -1,
+        "dcOffset": -0.00004,
+        "dcDb": -87.2,
+        "clippedSamples": 0,
+        "leadingSilenceMs": 0.14,
+        "firstAbove_m60dBMs": 0,
+        "decayTo_m40dB_ms": 120,
+        "decayTo_m60dB_ms": 150,
+        "endRmsDb": -54.4,
+        "lastSample": 0,
+        "bands": {
+          "lt120": 0,
+          "120-500": 0.35,
+          "500-2k": 0.045,
+          "2k-6k": 0.426,
+          "gt6k": 0.179
+        },
+        "centroidHz": 3355,
+        "attackBands": {
+          "lt120": 0,
+          "120-500": 0.462,
+          "500-2k": 0.039,
+          "2k-6k": 0.366,
+          "gt6k": 0.133
+        }
+      }
+    },
+    "hihat_acoustic": {
+      "source": "sonic-pi/drum_cymbal_closed.flac",
+      "sourceSha256": "f3b9d6bb14f75ba06ef633baf58b1f75f0e2ea5e07edd491f0a22aedb2480d62",
+      "outputSha256": "266c62f1f31d654a3bc05030ac8266baf5d3f6eebe4e54715d4a4150a016099c",
+      "notes": [
+        "source 44100 Hz, 1 ch",
+        "DC offset 0.00020 below threshold, left untouched",
+        "trimmed 0.0 ms of leading silence",
+        "fade-in not needed (starts near zero)",
+        "cut at 175.3 ms with 8 ms raised-cosine fade-out",
+        "gain -0.14 dB to reach -1 dBFS peak"
+      ],
+      "metrics": {
+        "durationMs": 175.3,
+        "peakDb": -1,
+        "dcOffset": 0.00019,
+        "dcDb": -74.6,
+        "clippedSamples": 0,
+        "leadingSilenceMs": 0.23,
+        "firstAbove_m60dBMs": 0.11,
+        "decayTo_m40dB_ms": 135,
+        "decayTo_m60dB_ms": 170,
+        "endRmsDb": -53,
+        "lastSample": 0,
+        "bands": {
+          "lt120": 0.001,
+          "120-500": 0.017,
+          "500-2k": 0.015,
+          "2k-6k": 0.184,
+          "gt6k": 0.783
+        },
+        "centroidHz": 10070,
+        "attackBands": {
+          "lt120": 0,
+          "120-500": 0.006,
+          "500-2k": 0.019,
+          "2k-6k": 0.173,
+          "gt6k": 0.801
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "bytes": 250476,
+  "video": {
+    "timestampScaleNs": 1000000,
+    "duration": 15516.978515625,
+    "codec": "V_VP8",
+    "width": 1366,
+    "height": 768
+  },
+  "blockCount": 62,
+  "firstTimestampMs": 0,
+  "lastTimestampMs": 15516,
+  "approximateDurationSeconds": 15.516,
+  "clusterCount": 1,
+  "chromeDecoder": {
+    "status": "PASS",
+    "metadata": {
+      "duration": 15.516978,
+      "width": 1366,
+      "height": 768
+    },
+    "captures": [
+      {
+        "time": 0.1,
+        "file": "demo-frame-open.png"
+      },
+      {
+        "time": 3.6,
+        "file": "demo-frame-recording.png"
+      },
+      {
+        "time": 14.5,
+        "file": "demo-frame-bpm.png"
+      }
+    ]
+  }
+}

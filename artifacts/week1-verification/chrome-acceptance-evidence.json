@@ -1,0 +1,2735 @@
+{
+  "date": "2026-11-17T18:42:35.908Z",
+  "browser": "Chrome/157.0.8103.79",
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "results": {
+    "AC-01": {
+      "status": "STRUCTURAL PASS; human-heard sound unverified",
+      "playerCalls": [
+        {
+          "track": "kick",
+          "audioTime": 0.005804988662131519,
+          "receivedAudioTime": 0.005804988662131519,
+          "time": 855.9000000059605
+        }
+      ],
+      "rawStarts": [
+        {
+          "time": 856.5
+        },
+        {
+          "time": 856.5
+        },
+        {
+          "time": 856.7999999970198,
+          "when": 0,
+          "duration": 0.000022675736961451248
+        },
+        {
+          "time": 856.9000000059605
+        },
+        {
+          "time": 856.9000000059605,
+          "duration": 0.000022675736961451248
+        },
+        {
+          "time": 857.1000000089407,
+          "when": 0.005804988662131519,
+          "duration": 0.5
+        }
+      ],
+      "resumes": [
+        {
+          "time": 747.1000000089407,
+          "before": "suspended"
+        },
+        {
+          "time": 842,
+          "before": "running"
+        }
+      ],
+      "signalPeak": 0.8000122308731079,
+      "contextState": "running",
+      "flashPresent": true
+    },
+    "AC-05": {
+      "status": "PASS for browser timing and generated cue commands",
+      "take": {
+        "track": "Kick",
+        "countStart": 0.20448979591836736,
+        "barStart": 2.2044897959183674,
+        "barEnd": 4.204489795918367,
+        "cues": [
+          {
+            "note": "C6",
+            "duration": 0.04,
+            "audioTime": 0.20448979591836736
+          },
+          {
+            "note": "G5",
+            "duration": 0.04,
+            "audioTime": 0.7044897959183674
+          },
+          {
+            "note": "G5",
+            "duration": 0.04,
+            "audioTime": 1.2044897959183674
+          },
+          {
+            "note": "G5",
+            "duration": 0.04,
+            "audioTime": 1.7044897959183674
+          }
+        ],
+        "phases": [
+          {
+            "text": "◷ Count-in · preparing audio…",
+            "time": 1427,
+            "audioTime": 0.10448979591836735
+          },
+          {
+            "text": "◷ Count-in · 4",
+            "time": 1537.6000000089407,
+            "audioTime": 0.2147845804988662
+          },
+          {
+            "text": "◷ Count-in · 3",
+            "time": 2078.6000000089407,
+            "audioTime": 0.7546485260770975
+          },
+          {
+            "text": "◷ Count-in · 2",
+            "time": 2565,
+            "audioTime": 1.242267573696145
+          },
+          {
+            "text": "◷ Count-in · 1",
+            "time": 3056.2999999970198,
+            "audioTime": 1.7298866213151927
+          },
+          {
+            "text": "● Recording · beat 1 of 4",
+            "time": 3584.6000000089407,
+            "audioTime": 2.258140589569161
+          },
+          {
+            "text": "● Recording · beat 2 of 4",
+            "time": 4084.1000000089407,
+            "audioTime": 2.7573696145124718
+          },
+          {
+            "text": "● Recording · beat 3 of 4",
+            "time": 4556.100000008941,
+            "audioTime": 3.2333786848072563
+          },
+          {
+            "text": "● Recording · beat 4 of 4",
+            "time": 5087.70000000298,
+            "audioTime": 3.7616326530612243
+          },
+          {
+            "text": "Ready · recording complete",
+            "time": 5573.600000008941,
+            "audioTime": 4.249251700680272
+          }
+        ],
+        "taps": [
+          {
+            "offset": 0.015,
+            "beforeTap": 2.2233106575963717,
+            "afterTap": 2.2407256235827666
+          },
+          {
+            "offset": 0.515,
+            "beforeTap": 2.7225396825396824,
+            "afterTap": 2.7399546485260773
+          },
+          {
+            "offset": 1.015,
+            "beforeTap": 3.2333786848072563,
+            "afterTap": 3.250793650793651
+          },
+          {
+            "offset": 1.515,
+            "beforeTap": 3.7209977324263037,
+            "afterTap": 3.74421768707483
+          }
+        ],
+        "steps": {
+          "Kick": [
+            1,
+            5,
+            9,
+            13
+          ],
+          "Snare": [],
+          "Hi-hat": [],
+          "Clap": []
+        }
+      }
+    },
+    "AC-06": {
+      "status": "PASS",
+      "steps": [
+        1,
+        5,
+        9,
+        13
+      ],
+      "taps": [
+        {
+          "offset": 0.015,
+          "beforeTap": 2.2233106575963717,
+          "afterTap": 2.2407256235827666
+        },
+        {
+          "offset": 0.515,
+          "beforeTap": 2.7225396825396824,
+          "afterTap": 2.7399546485260773
+        },
+        {
+          "offset": 1.015,
+          "beforeTap": 3.2333786848072563,
+          "afterTap": 3.250793650793651
+        },
+        {
+          "offset": 1.515,
+          "beforeTap": 3.7209977324263037,
+          "afterTap": 3.74421768707483
+        }
+      ]
+    },
+    "AC-03": {
+      "status": "PASS for real scheduled sample playback",
+      "steps": {
+        "Kick": [
+          1,
+          5,
+          9,
+          13
+        ],
+        "Snare": [],
+        "Hi-hat": [],
+        "Clap": []
+      },
+      "hits": [
+        {
+          "track": "kick",
+          "audioTime": 4.436326530612244,
+          "receivedAudioTime": 4.347936507936508,
+          "time": 5674.9000000059605
+        },
+        {
+          "track": "kick",
+          "audioTime": 4.936326530612244,
+          "receivedAudioTime": 4.881995464852608,
+          "time": 6206.70000000298
+        },
+        {
+          "track": "kick",
+          "audioTime": 5.436326530612244,
+          "receivedAudioTime": 5.369614512471656,
+          "time": 6696.100000008941
+        },
+        {
+          "track": "kick",
+          "audioTime": 5.936326530612244,
+          "receivedAudioTime": 5.851428571428571,
+          "time": 7176.29999999702
+        },
+        {
+          "track": "kick",
+          "audioTime": 6.436326530612244,
+          "receivedAudioTime": 6.3854875283446715,
+          "time": 7707.600000008941
+        },
+        {
+          "track": "kick",
+          "audioTime": 6.936326530612244,
+          "receivedAudioTime": 6.867301587301587,
+          "time": 8189.20000000298
+        },
+        {
+          "track": "kick",
+          "audioTime": 7.436326530612244,
+          "receivedAudioTime": 7.349115646258503,
+          "time": 8676.5
+        },
+        {
+          "track": "kick",
+          "audioTime": 7.936326530612244,
+          "receivedAudioTime": 7.848344671201814,
+          "time": 9172.40000000596
+        },
+        {
+          "track": "kick",
+          "audioTime": 8.436326530612249,
+          "receivedAudioTime": 8.376598639455782,
+          "time": 9700.70000000298
+        }
+      ],
+      "intervalSeconds": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5000000000000044
+      ]
+    },
+    "AC-02": {
+      "status": "PASS",
+      "addedStep": "Snare 5",
+      "hits": [
+        {
+          "track": "snare",
+          "audioTime": 8.936326530612243,
+          "receivedAudioTime": 8.864217687074829,
+          "time": 10186.20000000298
+        }
+      ],
+      "removalAudioTime": 8.968707482993198,
+      "noFurtherHitsAfterLookahead": true
+    },
+    "AC-04": {
+      "status": "PASS",
+      "beforeBpm": 120,
+      "afterBpm": 90,
+      "before": {
+        "Kick": [
+          1,
+          5,
+          9,
+          13
+        ],
+        "Snare": [],
+        "Hi-hat": [],
+        "Clap": []
+      },
+      "after": {
+        "Kick": [
+          1,
+          5,
+          9,
+          13
+        ],
+        "Snare": [],
+        "Hi-hat": [],
+        "Clap": []
+      },
+      "hits": [
+        {
+          "track": "kick",
+          "audioTime": 12.191440665154955,
+          "receivedAudioTime": 12.091791383219954,
+          "time": 13415.79999999702
+        },
+        {
+          "track": "kick",
+          "audioTime": 12.858107331821621,
+          "receivedAudioTime": 12.788390022675737,
+          "time": 14112
+        },
+        {
+          "track": "kick",
+          "audioTime": 13.524773998488289,
+          "receivedAudioTime": 13.426938775510203,
+          "time": 14752.10000000894
+        },
+        {
+          "track": "kick",
+          "audioTime": 14.191440665154955,
+          "receivedAudioTime": 14.117732426303855,
+          "time": 15444.5
+        }
+      ],
+      "intervalSeconds": [
+        0.6666666666666661,
+        0.6666666666666679,
+        0.6666666666666661
+      ]
+    },
+    "AC-07": {
+      "status": "PASS",
+      "before": {
+        "Kick": [
+          1,
+          5,
+          9,
+          13
+        ],
+        "Snare": [
+          5,
+          13
+        ],
+        "Hi-hat": [
+          3,
+          11
+        ],
+        "Clap": [
+          16
+        ]
+      },
+      "after": {
+        "Kick": [
+          1,
+          5,
+          9,
+          13
+        ],
+        "Snare": [
+          1,
+          9
+        ],
+        "Hi-hat": [
+          3,
+          11
+        ],
+        "Clap": [
+          16
+        ]
+      },
+      "firstTake": {
+        "track": "Snare",
+        "countStart": 14.687936507936508,
+        "barStart": 16.687936507936506,
+        "barEnd": 18.687936507936506,
+        "cues": [
+          {
+            "note": "C6",
+            "duration": 0.04,
+            "audioTime": 14.687936507936508
+          },
+          {
+            "note": "G5",
+            "duration": 0.04,
+            "audioTime": 15.187936507936508
+          },
+          {
+            "note": "G5",
+            "duration": 0.04,
+            "audioTime": 15.687936507936508
+          },
+          {
+            "note": "G5",
+            "duration": 0.04,
+            "audioTime": 16.187936507936506
+          }
+        ],
+        "phases": [
+          {
+            "text": "◷ Count-in · preparing audio…",
+            "time": 15912.70000000298,
+            "audioTime": 14.587936507936508
+          },
+          {
+            "text": "◷ Count-in · 4",
+            "time": 16025.79999999702,
+            "audioTime": 14.704036281179139
+          },
+          {
+            "text": "◷ Count-in · 3",
+            "time": 16577.90000000596,
+            "audioTime": 15.255510204081633
+          },
+          {
+            "text": "◷ Count-in · 2",
+            "time": 17053.70000000298,
+            "audioTime": 15.731519274376417
+          },
+          {
+            "text": "◷ Count-in · 1",
+            "time": 17534.60000000894,
+            "audioTime": 16.207528344671204
+          },
+          {
+            "text": "● Recording · beat 1 of 4",
+            "time": 18025.90000000596,
+            "audioTime": 16.70095238095238
+          },
+          {
+            "text": "● Recording · beat 2 of 4",
+            "time": 18567.10000000894,
+            "audioTime": 17.240816326530613
+          },
+          {
+            "text": "● Recording · beat 3 of 4",
+            "time": 19030.79999999702,
+            "audioTime": 17.705215419501133
+          },
+          {
+            "text": "● Recording · beat 4 of 4",
+            "time": 19567.70000000298,
+            "audioTime": 18.245079365079366
+          },
+          {
+            "text": "Ready · recording complete",
+            "time": 20040.10000000894,
+            "audioTime": 18.715283446712018
+          }
+        ],
+        "taps": [
+          {
+            "offset": 0.515,
+            "beforeTap": 17.205986394557822,
+            "afterTap": 17.22920634920635
+          },
+          {
+            "offset": 1.515,
+            "beforeTap": 18.204444444444444,
+            "afterTap": 18.22766439909297
+          }
+        ],
+        "steps": {
+          "Kick": [
+            1,
+            5,
+            9,
+            13
+          ],
+          "Snare": [
+            5,
+            13
+          ],
+          "Hi-hat": [
+            3,
+            11
+          ],
+          "Clap": [
+            16
+          ]
+        }
+      },
+      "replacementTake": {
+        "track": "Snare",
+        "countStart": 18.919773242630388,
+        "barStart": 20.919773242630388,
+        "barEnd": 22.919773242630388,
+        "cues": [
+          {
+            "note": "C6",
+            "duration": 0.04,
+            "audioTime": 18.919773242630388
+          },
+          {
+            "note": "G5",
+            "duration": 0.04,
+            "audioTime": 19.419773242630388
+          },
+          {
+            "note": "G5",
+            "duration": 0.04,
+            "audioTime": 19.919773242630388
+          },
+          {
+            "note": "G5",
+            "duration": 0.04,
+            "audioTime": 20.419773242630388
+          }
+        ],
+        "phases": [
+          {
+            "text": "◷ Count-in · preparing audio…",
+            "time": 20145.40000000596,
+            "audioTime": 18.819773242630387
+          },
+          {
+            "text": "◷ Count-in · 4",
+            "time": 20306.70000000298,
+            "audioTime": 18.982312925170067
+          },
+          {
+            "text": "◷ Count-in · 3",
+            "time": 20794.90000000596,
+            "audioTime": 19.469931972789116
+          },
+          {
+            "text": "◷ Count-in · 2",
+            "time": 21273.79999999702,
+            "audioTime": 19.951746031746033
+          },
+          {
+            "text": "◷ Count-in · 1",
+            "time": 21800.29999999702,
+            "audioTime": 20.47419501133787
+          },
+          {
+            "text": "● Recording · beat 1 of 4",
+            "time": 22291.40000000596,
+            "audioTime": 20.96761904761905
+          },
+          {
+            "text": "● Recording · beat 2 of 4",
+            "time": 22774,
+            "audioTime": 21.449433106575963
+          },
+          {
+            "text": "● Recording · beat 3 of 4",
+            "time": 23258.10000000894,
+            "audioTime": 21.93124716553288
+          },
+          {
+            "text": "● Recording · beat 4 of 4",
+            "time": 23793.20000000298,
+            "audioTime": 22.47111111111111
+          },
+          {
+            "text": "Ready · recording complete",
+            "time": 24265.40000000596,
+            "audioTime": 22.941315192743765
+          }
+        ],
+        "taps": [
+          {
+            "offset": 0.015,
+            "beforeTap": 20.93859410430839,
+            "afterTap": 20.96761904761905
+          },
+          {
+            "offset": 1.015,
+            "beforeTap": 21.937052154195012,
+            "afterTap": 21.954467120181405
+          }
+        ],
+        "steps": {
+          "Kick": [
+            1,
+            5,
+            9,
+            13
+          ],
+          "Snare": [
+            1,
+            9
+          ],
+          "Hi-hat": [
+            3,
+            11
+          ],
+          "Clap": [
+            16
+          ]
+        }
+      }
+    },
+    "AC-08": {
+      "status": "PASS for sample starts and schedule lifecycle; listening remains manual",
+      "stoppedTransportPosition": "0:0:0",
+      "activeSchedulesAfterStop": 0,
+      "noCommandsWhileStopped": true,
+      "activeSchedulesAfterRestart": 1,
+      "restartHits": [
+        {
+          "track": "kick",
+          "audioTime": 24.910521541950114,
+          "receivedAudioTime": 24.83374149659864,
+          "time": 26161.20000000298
+        },
+        {
+          "track": "snare",
+          "audioTime": 24.910521541950114,
+          "receivedAudioTime": 24.839546485260772,
+          "time": 26161.5
+        },
+        {
+          "track": "hihat",
+          "audioTime": 25.160521541950114,
+          "receivedAudioTime": 25.089160997732428,
+          "time": 26412.20000000298
+        },
+        {
+          "track": "kick",
+          "audioTime": 25.410521541950114,
+          "receivedAudioTime": 25.356190476190477,
+          "time": 26682.5
+        },
+        {
+          "track": "kick",
+          "audioTime": 25.910521541950114,
+          "receivedAudioTime": 25.83800453514739,
+          "time": 27163.60000000894
+        },
+        {
+          "track": "snare",
+          "audioTime": 25.910521541950114,
+          "receivedAudioTime": 25.83800453514739,
+          "time": 27164.60000000894
+        },
+        {
+          "track": "hihat",
+          "audioTime": 26.160521541950114,
+          "receivedAudioTime": 26.105034013605444,
+          "time": 27427.10000000894
+        },
+        {
+          "track": "kick",
+          "audioTime": 26.410521541950114,
+          "receivedAudioTime": 26.314013605442177,
+          "time": 27639.90000000596
+        },
+        {
+          "track": "clap",
+          "audioTime": 26.785521541950114,
+          "receivedAudioTime": 26.697142857142858,
+          "time": 28021.5
+        },
+        {
+          "track": "kick",
+          "audioTime": 26.910521541950114,
+          "receivedAudioTime": 26.81324263038549,
+          "time": 28138.20000000298
+        },
+        {
+          "track": "snare",
+          "audioTime": 26.910521541950114,
+          "receivedAudioTime": 26.81324263038549,
+          "time": 28138.79999999702
+        }
+      ],
+      "duplicateStarts": []
+    },
+    "AC-09": {
+      "status": "UNVERIFIED",
+      "reason": "CDP mouse events do not prove physical MacBook Tap to Click."
+    },
+    "AC-10": {
+      "status": "PARTIAL: Chrome PASS; Safari UNVERIFIED",
+      "reason": "This run tested Chrome only."
+    }
+  },
+  "errors": [],
+  "layout": {
+    "viewport": 1366,
+    "documentWidth": 1366,
+    "pad": {
+      "x": 815.015625,
+      "y": 392.3125,
+      "width": 406.984375,
+      "height": 180,
+      "top": 392.3125,
+      "right": 1222,
+      "bottom": 572.3125,
+      "left": 815.015625
+    },
+    "lastStep": {
+      "x": 714.640625,
+      "y": 690.375,
+      "width": 37.375,
+      "height": 34,
+      "top": 690.375,
+      "right": 752.015625,
+      "bottom": 724.375,
+      "left": 714.640625
+    }
+  },
+  "demo": {
+    "frameCount": 62,
+    "durationMs": 15049,
+    "format": "silent WebM, browser screenshots encoded with built-in MediaRecorder",
+    "capabilities": {
+      "MediaRecorder": "function",
+      "webm": true,
+      "captureStream": "function"
+    },
+    "path": "demo-flow-silent.webm",
+    "bytes": 250476
+  },
+  "final": {
+    "players": [
+      {
+        "track": "kick",
+        "audioTime": 0.005804988662131519,
+        "receivedAudioTime": 0.005804988662131519,
+        "time": 855.9000000059605
+      },
+      {
+        "track": "kick",
+        "audioTime": 2.2407256235827666,
+        "receivedAudioTime": 2.2407256235827666,
+        "time": 3565.9000000059605
+      },
+      {
+        "track": "kick",
+        "audioTime": 2.7341496598639456,
+        "receivedAudioTime": 2.7341496598639456,
+        "time": 4060.2999999970198
+      },
+      {
+        "track": "kick",
+        "audioTime": 3.250793650793651,
+        "receivedAudioTime": 3.250793650793651,
+        "time": 4574.70000000298
+      },
+      {
+        "track": "kick",
+        "audioTime": 3.7384126984126986,
+        "receivedAudioTime": 3.7384126984126986,
+        "time": 5065.600000008941
+      },
+      {
+        "track": "kick",
+        "audioTime": 4.436326530612244,
+        "receivedAudioTime": 4.347936507936508,
+        "time": 5674.9000000059605
+      },
+      {
+        "track": "kick",
+        "audioTime": 4.936326530612244,
+        "receivedAudioTime": 4.881995464852608,
+        "time": 6206.70000000298
+      },
+      {
+        "track": "kick",
+        "audioTime": 5.436326530612244,
+        "receivedAudioTime": 5.369614512471656,
+        "time": 6696.100000008941
+      },
+      {
+        "track": "kick",
+        "audioTime": 5.936326530612244,
+        "receivedAudioTime": 5.851428571428571,
+        "time": 7176.29999999702
+      },
+      {
+        "track": "kick",
+        "audioTime": 6.436326530612244,
+        "receivedAudioTime": 6.3854875283446715,
+        "time": 7707.600000008941
+      },
+      {
+        "track": "kick",
+        "audioTime": 6.936326530612244,
+        "receivedAudioTime": 6.867301587301587,
+        "time": 8189.20000000298
+      },
+      {
+        "track": "kick",
+        "audioTime": 7.436326530612244,
+        "receivedAudioTime": 7.349115646258503,
+        "time": 8676.5
+      },
+      {
+        "track": "kick",
+        "audioTime": 7.936326530612244,
+        "receivedAudioTime": 7.848344671201814,
+        "time": 9172.40000000596
+      },
+      {
+        "track": "kick",
+        "audioTime": 8.436326530612249,
+        "receivedAudioTime": 8.376598639455782,
+        "time": 9700.70000000298
+      },
+      {
+        "track": "kick",
+        "audioTime": 8.936326530612243,
+        "receivedAudioTime": 8.864217687074829,
+        "time": 10185.90000000596
+      },
+      {
+        "track": "snare",
+        "audioTime": 8.936326530612243,
+        "receivedAudioTime": 8.864217687074829,
+        "time": 10186.20000000298
+      },
+      {
+        "track": "kick",
+        "audioTime": 9.436326530612245,
+        "receivedAudioTime": 9.346031746031747,
+        "time": 10671.90000000596
+      },
+      {
+        "track": "kick",
+        "audioTime": 9.936326530612245,
+        "receivedAudioTime": 9.880090702947847,
+        "time": 11205.20000000298
+      },
+      {
+        "track": "kick",
+        "audioTime": 10.436326530612245,
+        "receivedAudioTime": 10.361904761904762,
+        "time": 11686.60000000894
+      },
+      {
+        "track": "kick",
+        "audioTime": 10.936326530612245,
+        "receivedAudioTime": 10.84952380952381,
+        "time": 12173.60000000894
+      },
+      {
+        "track": "kick",
+        "audioTime": 11.524773998488287,
+        "receivedAudioTime": 11.447437641723356,
+        "time": 12772
+      },
+      {
+        "track": "kick",
+        "audioTime": 12.191440665154955,
+        "receivedAudioTime": 12.091791383219954,
+        "time": 13415.79999999702
+      },
+      {
+        "track": "kick",
+        "audioTime": 12.858107331821621,
+        "receivedAudioTime": 12.788390022675737,
+        "time": 14112
+      },
+      {
+        "track": "kick",
+        "audioTime": 13.524773998488289,
+        "receivedAudioTime": 13.426938775510203,
+        "time": 14752.10000000894
+      },
+      {
+        "track": "kick",
+        "audioTime": 14.191440665154955,
+        "receivedAudioTime": 14.117732426303855,
+        "time": 15444.5
+      },
+      {
+        "track": "snare",
+        "audioTime": 17.22340136054422,
+        "receivedAudioTime": 17.22340136054422,
+        "time": 18550.79999999702
+      },
+      {
+        "track": "snare",
+        "audioTime": 18.22766439909297,
+        "receivedAudioTime": 18.22766439909297,
+        "time": 19550.5
+      },
+      {
+        "track": "snare",
+        "audioTime": 20.961814058956914,
+        "receivedAudioTime": 20.961814058956914,
+        "time": 22283.5
+      },
+      {
+        "track": "snare",
+        "audioTime": 21.954467120181405,
+        "receivedAudioTime": 21.954467120181405,
+        "time": 23276.79999999702
+      },
+      {
+        "track": "kick",
+        "audioTime": 23.14,
+        "receivedAudioTime": 23.04580498866213,
+        "time": 24372.10000000894
+      },
+      {
+        "track": "snare",
+        "audioTime": 23.14,
+        "receivedAudioTime": 23.04580498866213,
+        "time": 24372.40000000596
+      },
+      {
+        "track": "hihat",
+        "audioTime": 23.39,
+        "receivedAudioTime": 23.312834467120183,
+        "time": 24638.79999999702
+      },
+      {
+        "track": "kick",
+        "audioTime": 23.64,
+        "receivedAudioTime": 23.579863945578232,
+        "time": 24904.10000000894
+      },
+      {
+        "track": "kick",
+        "audioTime": 24.14,
+        "receivedAudioTime": 24.067482993197277,
+        "time": 25389.29999999702
+      },
+      {
+        "track": "snare",
+        "audioTime": 24.14,
+        "receivedAudioTime": 24.067482993197277,
+        "time": 25389.5
+      },
+      {
+        "track": "kick",
+        "audioTime": 24.910521541950114,
+        "receivedAudioTime": 24.83374149659864,
+        "time": 26161.20000000298
+      },
+      {
+        "track": "snare",
+        "audioTime": 24.910521541950114,
+        "receivedAudioTime": 24.839546485260772,
+        "time": 26161.5
+      },
+      {
+        "track": "hihat",
+        "audioTime": 25.160521541950114,
+        "receivedAudioTime": 25.089160997732428,
+        "time": 26412.20000000298
+      },
+      {
+        "track": "kick",
+        "audioTime": 25.410521541950114,
+        "receivedAudioTime": 25.356190476190477,
+        "time": 26682.5
+      },
+      {
+        "track": "kick",
+        "audioTime": 25.910521541950114,
+        "receivedAudioTime": 25.83800453514739,
+        "time": 27163.60000000894
+      },
+      {
+        "track": "snare",
+        "audioTime": 25.910521541950114,
+        "receivedAudioTime": 25.83800453514739,
+        "time": 27164.60000000894
+      },
+      {
+        "track": "hihat",
+        "audioTime": 26.160521541950114,
+        "receivedAudioTime": 26.105034013605444,
+        "time": 27427.10000000894
+      },
+      {
+        "track": "kick",
+        "audioTime": 26.410521541950114,
+        "receivedAudioTime": 26.314013605442177,
+        "time": 27639.90000000596
+      },
+      {
+        "track": "clap",
+        "audioTime": 26.785521541950114,
+        "receivedAudioTime": 26.697142857142858,
+        "time": 28021.5
+      },
+      {
+        "track": "kick",
+        "audioTime": 26.910521541950114,
+        "receivedAudioTime": 26.81324263038549,
+        "time": 28138.20000000298
+      },
+      {
+        "track": "snare",
+        "audioTime": 26.910521541950114,
+        "receivedAudioTime": 26.81324263038549,
+        "time": 28138.79999999702
+      }
+    ],
+    "cues": [
+      {
+        "note": "C6",
+        "duration": 0.04,
+        "audioTime": 0.20448979591836736
+      },
+      {
+        "note": "G5",
+        "duration": 0.04,
+        "audioTime": 0.7044897959183674
+      },
+      {
+        "note": "G5",
+        "duration": 0.04,
+        "audioTime": 1.2044897959183674
+      },
+      {
+        "note": "G5",
+        "duration": 0.04,
+        "audioTime": 1.7044897959183674
+      },
+      {
+        "note": "C6",
+        "duration": 0.04,
+        "audioTime": 14.687936507936508
+      },
+      {
+        "note": "G5",
+        "duration": 0.04,
+        "audioTime": 15.187936507936508
+      },
+      {
+        "note": "G5",
+        "duration": 0.04,
+        "audioTime": 15.687936507936508
+      },
+      {
+        "note": "G5",
+        "duration": 0.04,
+        "audioTime": 16.187936507936506
+      },
+      {
+        "note": "C6",
+        "duration": 0.04,
+        "audioTime": 18.919773242630388
+      },
+      {
+        "note": "G5",
+        "duration": 0.04,
+        "audioTime": 19.419773242630388
+      },
+      {
+        "note": "G5",
+        "duration": 0.04,
+        "audioTime": 19.919773242630388
+      },
+      {
+        "note": "G5",
+        "duration": 0.04,
+        "audioTime": 20.419773242630388
+      }
+    ],
+    "transport": [
+      {
+        "type": "clear",
+        "id": -1
+      },
+      {
+        "type": "clear",
+        "id": -1
+      },
+      {
+        "type": "schedule",
+        "id": 0,
+        "interval": "16n",
+        "start": 0
+      },
+      {
+        "type": "start",
+        "args": [
+          null,
+          0
+        ],
+        "time": 5663.100000008941,
+        "audioTime": 4.3363265306122445
+      },
+      {
+        "type": "clear",
+        "id": 1
+      },
+      {
+        "type": "clear",
+        "id": 2
+      },
+      {
+        "type": "tick",
+        "audioTime": 4.436326530612244,
+        "time": 5674.9000000059605
+      },
+      {
+        "type": "clear",
+        "id": 3
+      },
+      {
+        "type": "tick",
+        "audioTime": 4.561326530612244,
+        "time": 5834.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 4
+      },
+      {
+        "type": "tick",
+        "audioTime": 4.686326530612244,
+        "time": 5937.4000000059605
+      },
+      {
+        "type": "clear",
+        "id": 5
+      },
+      {
+        "type": "tick",
+        "audioTime": 4.811326530612244,
+        "time": 6046.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 6
+      },
+      {
+        "type": "tick",
+        "audioTime": 4.936326530612244,
+        "time": 6206.70000000298
+      },
+      {
+        "type": "clear",
+        "id": 7
+      },
+      {
+        "type": "tick",
+        "audioTime": 5.061326530612244,
+        "time": 6314.20000000298
+      },
+      {
+        "type": "clear",
+        "id": 8
+      },
+      {
+        "type": "tick",
+        "audioTime": 5.186326530612244,
+        "time": 6423.600000008941
+      },
+      {
+        "type": "clear",
+        "id": 9
+      },
+      {
+        "type": "tick",
+        "audioTime": 5.311326530612244,
+        "time": 6588.5
+      },
+      {
+        "type": "clear",
+        "id": 10
+      },
+      {
+        "type": "tick",
+        "audioTime": 5.436326530612244,
+        "time": 6696.100000008941
+      },
+      {
+        "type": "clear",
+        "id": 11
+      },
+      {
+        "type": "tick",
+        "audioTime": 5.561326530612244,
+        "time": 6797.4000000059605
+      },
+      {
+        "type": "clear",
+        "id": 12
+      },
+      {
+        "type": "tick",
+        "audioTime": 5.686326530612244,
+        "time": 6958.5
+      },
+      {
+        "type": "clear",
+        "id": 13
+      },
+      {
+        "type": "tick",
+        "audioTime": 5.811326530612244,
+        "time": 7067.5
+      },
+      {
+        "type": "clear",
+        "id": 14
+      },
+      {
+        "type": "tick",
+        "audioTime": 5.936326530612244,
+        "time": 7176.20000000298
+      },
+      {
+        "type": "clear",
+        "id": 15
+      },
+      {
+        "type": "tick",
+        "audioTime": 6.061326530612244,
+        "time": 7333
+      },
+      {
+        "type": "clear",
+        "id": 16
+      },
+      {
+        "type": "tick",
+        "audioTime": 6.186326530612244,
+        "time": 7440.600000008941
+      },
+      {
+        "type": "clear",
+        "id": 17
+      },
+      {
+        "type": "tick",
+        "audioTime": 6.311326530612244,
+        "time": 7544.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 18
+      },
+      {
+        "type": "clear",
+        "id": 19
+      },
+      {
+        "type": "clear",
+        "id": 20
+      },
+      {
+        "type": "tick",
+        "audioTime": 6.436326530612244,
+        "time": 7707.600000008941
+      },
+      {
+        "type": "clear",
+        "id": 21
+      },
+      {
+        "type": "tick",
+        "audioTime": 6.561326530612244,
+        "time": 7813.600000008941
+      },
+      {
+        "type": "clear",
+        "id": 22
+      },
+      {
+        "type": "tick",
+        "audioTime": 6.686326530612244,
+        "time": 7922
+      },
+      {
+        "type": "clear",
+        "id": 23
+      },
+      {
+        "type": "tick",
+        "audioTime": 6.811326530612244,
+        "time": 8079.29999999702
+      },
+      {
+        "type": "clear",
+        "id": 24
+      },
+      {
+        "type": "tick",
+        "audioTime": 6.936326530612244,
+        "time": 8189.20000000298
+      },
+      {
+        "type": "clear",
+        "id": 25
+      },
+      {
+        "type": "tick",
+        "audioTime": 7.061326530612244,
+        "time": 8296.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 26
+      },
+      {
+        "type": "tick",
+        "audioTime": 7.186326530612244,
+        "time": 8458.60000000894
+      },
+      {
+        "type": "clear",
+        "id": 27
+      },
+      {
+        "type": "tick",
+        "audioTime": 7.311326530612244,
+        "time": 8566.5
+      },
+      {
+        "type": "clear",
+        "id": 28
+      },
+      {
+        "type": "tick",
+        "audioTime": 7.436326530612244,
+        "time": 8676.5
+      },
+      {
+        "type": "clear",
+        "id": 29
+      },
+      {
+        "type": "tick",
+        "audioTime": 7.561326530612244,
+        "time": 8841.70000000298
+      },
+      {
+        "type": "clear",
+        "id": 30
+      },
+      {
+        "type": "tick",
+        "audioTime": 7.686326530612244,
+        "time": 8950.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 31
+      },
+      {
+        "type": "tick",
+        "audioTime": 7.811326530612244,
+        "time": 9056.90000000596
+      },
+      {
+        "type": "clear",
+        "id": 32
+      },
+      {
+        "type": "tick",
+        "audioTime": 7.936326530612244,
+        "time": 9172.40000000596
+      },
+      {
+        "type": "clear",
+        "id": 33
+      },
+      {
+        "type": "tick",
+        "audioTime": 8.061326530612249,
+        "time": 9329.70000000298
+      },
+      {
+        "type": "clear",
+        "id": 34
+      },
+      {
+        "type": "tick",
+        "audioTime": 8.186326530612256,
+        "time": 9440
+      },
+      {
+        "type": "clear",
+        "id": 35
+      },
+      {
+        "type": "tick",
+        "audioTime": 8.311326530612263,
+        "time": 9542.20000000298
+      },
+      {
+        "type": "clear",
+        "id": 36
+      },
+      {
+        "type": "clear",
+        "id": 37
+      },
+      {
+        "type": "clear",
+        "id": 38
+      },
+      {
+        "type": "tick",
+        "audioTime": 8.436326530612249,
+        "time": 9700.70000000298
+      },
+      {
+        "type": "clear",
+        "id": 39
+      },
+      {
+        "type": "tick",
+        "audioTime": 8.56132653061226,
+        "time": 9828.10000000894
+      },
+      {
+        "type": "clear",
+        "id": 40
+      },
+      {
+        "type": "tick",
+        "audioTime": 8.686326530612243,
+        "time": 9916.90000000596
+      },
+      {
+        "type": "clear",
+        "id": 41
+      },
+      {
+        "type": "tick",
+        "audioTime": 8.811326530612243,
+        "time": 10075.70000000298
+      },
+      {
+        "type": "clear",
+        "id": 42
+      },
+      {
+        "type": "tick",
+        "audioTime": 8.936326530612243,
+        "time": 10185.90000000596
+      },
+      {
+        "type": "clear",
+        "id": 43
+      },
+      {
+        "type": "tick",
+        "audioTime": 9.061326530612245,
+        "time": 10295.10000000894
+      },
+      {
+        "type": "clear",
+        "id": 44
+      },
+      {
+        "type": "tick",
+        "audioTime": 9.186326530612245,
+        "time": 10455.70000000298
+      },
+      {
+        "type": "clear",
+        "id": 45
+      },
+      {
+        "type": "tick",
+        "audioTime": 9.311326530612245,
+        "time": 10562.20000000298
+      },
+      {
+        "type": "clear",
+        "id": 46
+      },
+      {
+        "type": "tick",
+        "audioTime": 9.436326530612245,
+        "time": 10671.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 47
+      },
+      {
+        "type": "tick",
+        "audioTime": 9.561326530612245,
+        "time": 10824.5
+      },
+      {
+        "type": "clear",
+        "id": 48
+      },
+      {
+        "type": "tick",
+        "audioTime": 9.686326530612245,
+        "time": 10933.29999999702
+      },
+      {
+        "type": "clear",
+        "id": 49
+      },
+      {
+        "type": "tick",
+        "audioTime": 9.811326530612245,
+        "time": 11042.10000000894
+      },
+      {
+        "type": "clear",
+        "id": 50
+      },
+      {
+        "type": "tick",
+        "audioTime": 9.936326530612245,
+        "time": 11205.20000000298
+      },
+      {
+        "type": "clear",
+        "id": 51
+      },
+      {
+        "type": "tick",
+        "audioTime": 10.061326530612245,
+        "time": 11313.5
+      },
+      {
+        "type": "clear",
+        "id": 52
+      },
+      {
+        "type": "tick",
+        "audioTime": 10.186326530612245,
+        "time": 11417.20000000298
+      },
+      {
+        "type": "clear",
+        "id": 53
+      },
+      {
+        "type": "tick",
+        "audioTime": 10.311326530612245,
+        "time": 11578.20000000298
+      },
+      {
+        "type": "clear",
+        "id": 54
+      },
+      {
+        "type": "clear",
+        "id": 55
+      },
+      {
+        "type": "clear",
+        "id": 56
+      },
+      {
+        "type": "tick",
+        "audioTime": 10.436326530612245,
+        "time": 11686.60000000894
+      },
+      {
+        "type": "clear",
+        "id": 57
+      },
+      {
+        "type": "tick",
+        "audioTime": 10.561326530612245,
+        "time": 11795.70000000298
+      },
+      {
+        "type": "clear",
+        "id": 58
+      },
+      {
+        "type": "tick",
+        "audioTime": 10.686326530612245,
+        "time": 11953.29999999702
+      },
+      {
+        "type": "clear",
+        "id": 59
+      },
+      {
+        "type": "tick",
+        "audioTime": 10.811326530612245,
+        "time": 12063.40000000596
+      },
+      {
+        "type": "clear",
+        "id": 60
+      },
+      {
+        "type": "tick",
+        "audioTime": 10.936326530612245,
+        "time": 12173.5
+      },
+      {
+        "type": "clear",
+        "id": 61
+      },
+      {
+        "type": "tick",
+        "audioTime": 11.061326530612245,
+        "time": 12337.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 62
+      },
+      {
+        "type": "tick",
+        "audioTime": 11.186326530612245,
+        "time": 12447
+      },
+      {
+        "type": "clear",
+        "id": 63
+      },
+      {
+        "type": "tick",
+        "audioTime": 11.343139110716757,
+        "time": 12633.40000000596
+      },
+      {
+        "type": "clear",
+        "id": 64
+      },
+      {
+        "type": "tick",
+        "audioTime": 11.524773998488287,
+        "time": 12772
+      },
+      {
+        "type": "clear",
+        "id": 65
+      },
+      {
+        "type": "tick",
+        "audioTime": 11.691440665154955,
+        "time": 12932.5
+      },
+      {
+        "type": "clear",
+        "id": 66
+      },
+      {
+        "type": "tick",
+        "audioTime": 11.858107331821621,
+        "time": 13093.10000000894
+      },
+      {
+        "type": "clear",
+        "id": 67
+      },
+      {
+        "type": "tick",
+        "audioTime": 12.024773998488287,
+        "time": 13252.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 68
+      },
+      {
+        "type": "tick",
+        "audioTime": 12.191440665154955,
+        "time": 13415.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 69
+      },
+      {
+        "type": "tick",
+        "audioTime": 12.358107331821621,
+        "time": 13622.60000000894
+      },
+      {
+        "type": "clear",
+        "id": 70
+      },
+      {
+        "type": "tick",
+        "audioTime": 12.524773998488289,
+        "time": 13787.60000000894
+      },
+      {
+        "type": "clear",
+        "id": 71
+      },
+      {
+        "type": "tick",
+        "audioTime": 12.691440665154955,
+        "time": 13951.20000000298
+      },
+      {
+        "type": "clear",
+        "id": 72
+      },
+      {
+        "type": "clear",
+        "id": 73
+      },
+      {
+        "type": "clear",
+        "id": 74
+      },
+      {
+        "type": "tick",
+        "audioTime": 12.858107331821621,
+        "time": 14112
+      },
+      {
+        "type": "clear",
+        "id": 75
+      },
+      {
+        "type": "tick",
+        "audioTime": 13.024773998488289,
+        "time": 14275.29999999702
+      },
+      {
+        "type": "clear",
+        "id": 76
+      },
+      {
+        "type": "tick",
+        "audioTime": 13.191440665154955,
+        "time": 14438.40000000596
+      },
+      {
+        "type": "clear",
+        "id": 77
+      },
+      {
+        "type": "tick",
+        "audioTime": 13.358107331821621,
+        "time": 14591.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 78
+      },
+      {
+        "type": "tick",
+        "audioTime": 13.524773998488289,
+        "time": 14752.10000000894
+      },
+      {
+        "type": "clear",
+        "id": 79
+      },
+      {
+        "type": "tick",
+        "audioTime": 13.691440665154955,
+        "time": 14963.5
+      },
+      {
+        "type": "clear",
+        "id": 80
+      },
+      {
+        "type": "tick",
+        "audioTime": 13.858107331821621,
+        "time": 15123.20000000298
+      },
+      {
+        "type": "clear",
+        "id": 81
+      },
+      {
+        "type": "tick",
+        "audioTime": 14.024773998488289,
+        "time": 15285.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 82
+      },
+      {
+        "type": "tick",
+        "audioTime": 14.191440665154955,
+        "time": 15444.5
+      },
+      {
+        "type": "clear",
+        "id": 83
+      },
+      {
+        "type": "tick",
+        "audioTime": 14.358107331821621,
+        "time": 15602.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 84
+      },
+      {
+        "type": "stop",
+        "args": [
+          14.349931972789115
+        ],
+        "time": 15671.90000000596,
+        "audioTime": 14.349931972789115
+      },
+      {
+        "type": "clear",
+        "id": 0
+      },
+      {
+        "type": "clear",
+        "id": 85
+      },
+      {
+        "type": "clear",
+        "id": 86
+      },
+      {
+        "type": "stop",
+        "args": [
+          14.587936507936508
+        ],
+        "time": 15911.60000000894,
+        "audioTime": 14.587936507936508
+      },
+      {
+        "type": "stop",
+        "args": [
+          18.813968253968255
+        ],
+        "time": 20139.20000000298,
+        "audioTime": 18.813968253968255
+      },
+      {
+        "type": "clear",
+        "id": -1
+      },
+      {
+        "type": "clear",
+        "id": -1
+      },
+      {
+        "type": "schedule",
+        "id": 87,
+        "interval": "16n",
+        "start": 0
+      },
+      {
+        "type": "start",
+        "args": [
+          null,
+          0
+        ],
+        "time": 24364.10000000894,
+        "audioTime": 23.04
+      },
+      {
+        "type": "clear",
+        "id": 88
+      },
+      {
+        "type": "clear",
+        "id": 89
+      },
+      {
+        "type": "tick",
+        "audioTime": 23.14,
+        "time": 24372.10000000894
+      },
+      {
+        "type": "clear",
+        "id": 90
+      },
+      {
+        "type": "tick",
+        "audioTime": 23.265,
+        "time": 24529
+      },
+      {
+        "type": "clear",
+        "id": 91
+      },
+      {
+        "type": "tick",
+        "audioTime": 23.39,
+        "time": 24638.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 92
+      },
+      {
+        "type": "tick",
+        "audioTime": 23.515,
+        "time": 24747.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 93
+      },
+      {
+        "type": "tick",
+        "audioTime": 23.64,
+        "time": 24904.10000000894
+      },
+      {
+        "type": "clear",
+        "id": 94
+      },
+      {
+        "type": "tick",
+        "audioTime": 23.765,
+        "time": 25013.20000000298
+      },
+      {
+        "type": "clear",
+        "id": 95
+      },
+      {
+        "type": "tick",
+        "audioTime": 23.89,
+        "time": 25122.79999999702
+      },
+      {
+        "type": "clear",
+        "id": 96
+      },
+      {
+        "type": "tick",
+        "audioTime": 24.015,
+        "time": 25286.90000000596
+      },
+      {
+        "type": "clear",
+        "id": 97
+      },
+      {
+        "type": "tick",
+        "audioTime": 24.14,
+        "time": 25389.29999999702
+      },
+      {
+        "type": "clear",
+        "id": 98
+      },
+      {
+        "type": "stop",
+        "args": [
+          24.084897959183674
+        ],
+        "time": 25412.40000000596,
+        "audioTime": 24.08780045351474
+      },
+      {
+        "type": "clear",
+        "id": 87
+      },
+      {
+        "type": "clear",
+        "id": 99
+      },
+      {
+        "type": "clear",
+        "id": 100
+      },
+      {
+        "type": "clear",
+        "id": -1
+      },
+      {
+        "type": "clear",
+        "id": -1
+      },
+      {
+        "type": "schedule",
+        "id": 101,
+        "interval": "16n",
+        "start": 0
+      },
+      {
+        "type": "start",
+        "args": [
+          null,
+          0
+        ],
+        "time": 26137.20000000298,
+        "audioTime": 24.810521541950113
+      },
+      {
+        "type": "clear",
+        "id": 102
+      },
+      {
+        "type": "clear",
+        "id": 103
+      },
+      {
+        "type": "tick",
+        "audioTime": 24.910521541950114,
+        "time": 26161.20000000298
+      },
+      {
+        "type": "clear",
+        "id": 104
+      },
+      {
+        "type": "tick",
+        "audioTime": 25.035521541950114,
+        "time": 26302.40000000596
+      },
+      {
+        "type": "clear",
+        "id": 105
+      },
+      {
+        "type": "tick",
+        "audioTime": 25.160521541950114,
+        "time": 26412.20000000298
+      },
+      {
+        "type": "clear",
+        "id": 106
+      },
+      {
+        "type": "tick",
+        "audioTime": 25.285521541950114,
+        "time": 26518.60000000894
+      },
+      {
+        "type": "clear",
+        "id": 107
+      },
+      {
+        "type": "tick",
+        "audioTime": 25.410521541950114,
+        "time": 26682.5
+      },
+      {
+        "type": "clear",
+        "id": 108
+      },
+      {
+        "type": "tick",
+        "audioTime": 25.535521541950114,
+        "time": 26791.10000000894
+      },
+      {
+        "type": "clear",
+        "id": 109
+      },
+      {
+        "type": "tick",
+        "audioTime": 25.660521541950114,
+        "time": 26899.60000000894
+      },
+      {
+        "type": "clear",
+        "id": 110
+      },
+      {
+        "type": "tick",
+        "audioTime": 25.785521541950114,
+        "time": 27055.5
+      },
+      {
+        "type": "clear",
+        "id": 111
+      },
+      {
+        "type": "tick",
+        "audioTime": 25.910521541950114,
+        "time": 27163.5
+      },
+      {
+        "type": "clear",
+        "id": 112
+      },
+      {
+        "type": "tick",
+        "audioTime": 26.035521541950114,
+        "time": 27272
+      },
+      {
+        "type": "clear",
+        "id": 113
+      },
+      {
+        "type": "tick",
+        "audioTime": 26.160521541950114,
+        "time": 27427
+      },
+      {
+        "type": "clear",
+        "id": 114
+      },
+      {
+        "type": "tick",
+        "audioTime": 26.285521541950114,
+        "time": 27536.5
+      },
+      {
+        "type": "clear",
+        "id": 115
+      },
+      {
+        "type": "tick",
+        "audioTime": 26.410521541950114,
+        "time": 27639.90000000596
+      },
+      {
+        "type": "clear",
+        "id": 116
+      },
+      {
+        "type": "tick",
+        "audioTime": 26.535521541950114,
+        "time": 27804.90000000596
+      },
+      {
+        "type": "clear",
+        "id": 117
+      },
+      {
+        "type": "tick",
+        "audioTime": 26.660521541950114,
+        "time": 27915
+      },
+      {
+        "type": "clear",
+        "id": 118
+      },
+      {
+        "type": "tick",
+        "audioTime": 26.785521541950114,
+        "time": 28021.5
+      },
+      {
+        "type": "clear",
+        "id": 119
+      },
+      {
+        "type": "clear",
+        "id": 120
+      },
+      {
+        "type": "clear",
+        "id": 121
+      },
+      {
+        "type": "tick",
+        "audioTime": 26.910521541950114,
+        "time": 28138.20000000298
+      },
+      {
+        "type": "clear",
+        "id": 122
+      },
+      {
+        "type": "stop",
+        "args": [
+          26.90031746031746
+        ],
+        "time": 28227,
+        "audioTime": 26.90031746031746
+      },
+      {
+        "type": "clear",
+        "id": 101
+      },
+      {
+        "type": "clear",
+        "id": 123
+      },
+      {
+        "type": "clear",
+        "id": 124
+      }
+    ],
+    "rawStarts": [
+      {
+        "time": 856.5
+      },
+      {
+        "time": 856.5
+      },
+      {
+        "time": 856.7999999970198,
+        "when": 0,
+        "duration": 0.000022675736961451248
+      },
+      {
+        "time": 856.9000000059605
+      },
+      {
+        "time": 856.9000000059605,
+        "duration": 0.000022675736961451248
+      },
+      {
+        "time": 857.1000000089407,
+        "when": 0.005804988662131519,
+        "duration": 0.5
+      },
+      {
+        "time": 3566.2000000029802,
+        "when": 2.2407256235827666,
+        "duration": 0.5
+      },
+      {
+        "time": 4060.7000000029802,
+        "when": 2.7341496598639456,
+        "duration": 0.5
+      },
+      {
+        "time": 4575,
+        "when": 3.250793650793651,
+        "duration": 0.5
+      },
+      {
+        "time": 5066.100000008941,
+        "when": 3.7384126984126986,
+        "duration": 0.5
+      },
+      {
+        "time": 5675.20000000298,
+        "when": 4.436326530612244,
+        "duration": 0.5
+      },
+      {
+        "time": 6206.9000000059605,
+        "when": 4.936326530612244,
+        "duration": 0.5
+      },
+      {
+        "time": 6696.29999999702,
+        "when": 5.436326530612244,
+        "duration": 0.5
+      },
+      {
+        "time": 7176.600000008941,
+        "when": 5.936326530612244,
+        "duration": 0.5
+      },
+      {
+        "time": 7708,
+        "when": 6.436326530612244,
+        "duration": 0.5
+      },
+      {
+        "time": 8189.5,
+        "when": 6.936326530612244,
+        "duration": 0.5
+      },
+      {
+        "time": 8676.90000000596,
+        "when": 7.436326530612244,
+        "duration": 0.5
+      },
+      {
+        "time": 9172.79999999702,
+        "when": 7.936326530612244,
+        "duration": 0.5
+      },
+      {
+        "time": 9701.10000000894,
+        "when": 8.436326530612249,
+        "duration": 0.5
+      },
+      {
+        "time": 10186.20000000298,
+        "when": 8.936326530612243,
+        "duration": 0.5
+      },
+      {
+        "time": 10186.29999999702,
+        "when": 8.936326530612243,
+        "duration": 0.3
+      },
+      {
+        "time": 10672.70000000298,
+        "when": 9.436326530612245,
+        "duration": 0.5
+      },
+      {
+        "time": 11205.70000000298,
+        "when": 9.936326530612245,
+        "duration": 0.5
+      },
+      {
+        "time": 11687.10000000894,
+        "when": 10.436326530612245,
+        "duration": 0.5
+      },
+      {
+        "time": 12173.79999999702,
+        "when": 10.936326530612245,
+        "duration": 0.5
+      },
+      {
+        "time": 12772.29999999702,
+        "when": 11.524773998488287,
+        "duration": 0.5
+      },
+      {
+        "time": 13416.70000000298,
+        "when": 12.191440665154955,
+        "duration": 0.5
+      },
+      {
+        "time": 14113.10000000894,
+        "when": 12.858107331821621,
+        "duration": 0.5
+      },
+      {
+        "time": 14752.40000000596,
+        "when": 13.524773998488289,
+        "duration": 0.5
+      },
+      {
+        "time": 15444.70000000298,
+        "when": 14.191440665154955,
+        "duration": 0.5
+      },
+      {
+        "time": 18551.20000000298,
+        "when": 17.22340136054422,
+        "duration": 0.3
+      },
+      {
+        "time": 19550.90000000596,
+        "when": 18.22766439909297,
+        "duration": 0.3
+      },
+      {
+        "time": 22283.79999999702,
+        "when": 20.961814058956914,
+        "duration": 0.3
+      },
+      {
+        "time": 23277.10000000894,
+        "when": 21.954467120181405,
+        "duration": 0.3
+      },
+      {
+        "time": 24372.29999999702,
+        "when": 23.14,
+        "duration": 0.5
+      },
+      {
+        "time": 24372.5,
+        "when": 23.14,
+        "duration": 0.3
+      },
+      {
+        "time": 24639,
+        "when": 23.39,
+        "duration": 0.12
+      },
+      {
+        "time": 24904.5,
+        "when": 23.64,
+        "duration": 0.5
+      },
+      {
+        "time": 25389.5,
+        "when": 24.14,
+        "duration": 0.5
+      },
+      {
+        "time": 25389.70000000298,
+        "when": 24.14,
+        "duration": 0.3
+      },
+      {
+        "time": 26161.5,
+        "when": 24.910521541950114,
+        "duration": 0.5
+      },
+      {
+        "time": 26161.60000000894,
+        "when": 24.910521541950114,
+        "duration": 0.3
+      },
+      {
+        "time": 26412.5,
+        "when": 25.160521541950114,
+        "duration": 0.12
+      },
+      {
+        "time": 26683,
+        "when": 25.410521541950114,
+        "duration": 0.5
+      },
+      {
+        "time": 27164.40000000596,
+        "when": 25.910521541950114,
+        "duration": 0.5
+      },
+      {
+        "time": 27164.90000000596,
+        "when": 25.910521541950114,
+        "duration": 0.3
+      },
+      {
+        "time": 27428,
+        "when": 26.160521541950114,
+        "duration": 0.12
+      },
+      {
+        "time": 27640.10000000894,
+        "when": 26.410521541950114,
+        "duration": 0.5
+      },
+      {
+        "time": 28021.90000000596,
+        "when": 26.785521541950114,
+        "duration": 0.32
+      },
+      {
+        "time": 28138.79999999702,
+        "when": 26.910521541950114,
+        "duration": 0.5
+      },
+      {
+        "time": 28139,
+        "when": 26.910521541950114,
+        "duration": 0.3
+      }
+    ],
+    "resumes": [
+      {
+        "time": 747.1000000089407,
+        "before": "suspended"
+      },
+      {
+        "time": 842,
+        "before": "running"
+      },
+      {
+        "time": 1405.4000000059605,
+        "before": "running"
+      },
+      {
+        "time": 1421.1000000089407,
+        "before": "running"
+      },
+      {
+        "time": 3548.9000000059605,
+        "before": "running"
+      },
+      {
+        "time": 4047.2999999970198,
+        "before": "running"
+      },
+      {
+        "time": 4558.70000000298,
+        "before": "running"
+      },
+      {
+        "time": 5046.29999999702,
+        "before": "running"
+      },
+      {
+        "time": 5655.70000000298,
+        "before": "running"
+      },
+      {
+        "time": 5663.20000000298,
+        "before": "running"
+      },
+      {
+        "time": 15906.20000000298,
+        "before": "running"
+      },
+      {
+        "time": 15911.79999999702,
+        "before": "running"
+      },
+      {
+        "time": 18532.10000000894,
+        "before": "running"
+      },
+      {
+        "time": 19531.79999999702,
+        "before": "running"
+      },
+      {
+        "time": 20124.29999999702,
+        "before": "running"
+      },
+      {
+        "time": 20139.29999999702,
+        "before": "running"
+      },
+      {
+        "time": 22265.5,
+        "before": "running"
+      },
+      {
+        "time": 23261.10000000894,
+        "before": "running"
+      },
+      {
+        "time": 24357.5,
+        "before": "running"
+      },
+      {
+        "time": 24364.10000000894,
+        "before": "running"
+      },
+      {
+        "time": 26130.70000000298,
+        "before": "running"
+      },
+      {
+        "time": 26137.20000000298,
+        "before": "running"
+      }
+    ],
+    "phases": [
+      {
+        "text": "◷ Count-in · preparing audio…",
+        "time": 1427,
+        "audioTime": 0.10448979591836735
+      },
+      {
+        "text": "◷ Count-in · 4",
+        "time": 1537.6000000089407,
+        "audioTime": 0.2147845804988662
+      },
+      {
+        "text": "◷ Count-in · 3",
+        "time": 2078.6000000089407,
+        "audioTime": 0.7546485260770975
+      },
+      {
+        "text": "◷ Count-in · 2",
+        "time": 2565,
+        "audioTime": 1.242267573696145
+      },
+      {
+        "text": "◷ Count-in · 1",
+        "time": 3056.2999999970198,
+        "audioTime": 1.7298866213151927
+      },
+      {
+        "text": "● Recording · beat 1 of 4",
+        "time": 3584.6000000089407,
+        "audioTime": 2.258140589569161
+      },
+      {
+        "text": "● Recording · beat 2 of 4",
+        "time": 4084.1000000089407,
+        "audioTime": 2.7573696145124718
+      },
+      {
+        "text": "● Recording · beat 3 of 4",
+        "time": 4556.100000008941,
+        "audioTime": 3.2333786848072563
+      },
+      {
+        "text": "● Recording · beat 4 of 4",
+        "time": 5087.70000000298,
+        "audioTime": 3.7616326530612243
+      },
+      {
+        "text": "Ready · recording complete",
+        "time": 5573.600000008941,
+        "audioTime": 4.249251700680272
+      },
+      {
+        "text": "Playing · starting audio…",
+        "time": 5662.29999999702,
+        "audioTime": 4.3363265306122445
+      },
+      {
+        "text": "Playing · one-bar loop",
+        "time": 5670.20000000298,
+        "audioTime": 4.347936507936508
+      },
+      {
+        "text": "Idle · ready to play or record",
+        "time": 15678.60000000894,
+        "audioTime": 14.355736961451248
+      },
+      {
+        "text": "◷ Count-in · preparing audio…",
+        "time": 15912.70000000298,
+        "audioTime": 14.587936507936508
+      },
+      {
+        "text": "◷ Count-in · 4",
+        "time": 16025.79999999702,
+        "audioTime": 14.704036281179139
+      },
+      {
+        "text": "◷ Count-in · 3",
+        "time": 16577.90000000596,
+        "audioTime": 15.255510204081633
+      },
+      {
+        "text": "◷ Count-in · 2",
+        "time": 17053.70000000298,
+        "audioTime": 15.731519274376417
+      },
+      {
+        "text": "◷ Count-in · 1",
+        "time": 17534.60000000894,
+        "audioTime": 16.207528344671204
+      },
+      {
+        "text": "● Recording · beat 1 of 4",
+        "time": 18025.90000000596,
+        "audioTime": 16.70095238095238
+      },
+      {
+        "text": "● Recording · beat 2 of 4",
+        "time": 18567.10000000894,
+        "audioTime": 17.240816326530613
+      },
+      {
+        "text": "● Recording · beat 3 of 4",
+        "time": 19030.79999999702,
+        "audioTime": 17.705215419501133
+      },
+      {
+        "text": "● Recording · beat 4 of 4",
+        "time": 19567.70000000298,
+        "audioTime": 18.245079365079366
+      },
+      {
+        "text": "Ready · recording complete",
+        "time": 20040.10000000894,
+        "audioTime": 18.715283446712018
+      },
+      {
+        "text": "◷ Count-in · preparing audio…",
+        "time": 20145.40000000596,
+        "audioTime": 18.819773242630387
+      },
+      {
+        "text": "◷ Count-in · 4",
+        "time": 20306.70000000298,
+        "audioTime": 18.982312925170067
+      },
+      {
+        "text": "◷ Count-in · 3",
+        "time": 20794.90000000596,
+        "audioTime": 19.469931972789116
+      },
+      {
+        "text": "◷ Count-in · 2",
+        "time": 21273.79999999702,
+        "audioTime": 19.951746031746033
+      },
+      {
+        "text": "◷ Count-in · 1",
+        "time": 21800.29999999702,
+        "audioTime": 20.47419501133787
+      },
+      {
+        "text": "● Recording · beat 1 of 4",
+        "time": 22291.40000000596,
+        "audioTime": 20.96761904761905
+      },
+      {
+        "text": "● Recording · beat 2 of 4",
+        "time": 22774,
+        "audioTime": 21.449433106575963
+      },
+      {
+        "text": "● Recording · beat 3 of 4",
+        "time": 23258.10000000894,
+        "audioTime": 21.93124716553288
+      },
+      {
+        "text": "● Recording · beat 4 of 4",
+        "time": 23793.20000000298,
+        "audioTime": 22.47111111111111
+      },
+      {
+        "text": "Ready · recording complete",
+        "time": 24265.40000000596,
+        "audioTime": 22.941315192743765
+      },
+      {
+        "text": "Playing · starting audio…",
+        "time": 24363.79999999702,
+        "audioTime": 23.04
+      },
+      {
+        "text": "Playing · one-bar loop",
+        "time": 24370.29999999702,
+        "audioTime": 23.04580498866213
+      },
+      {
+        "text": "Idle · ready to play or record",
+        "time": 25419.10000000894,
+        "audioTime": 24.096507936507937
+      },
+      {
+        "text": "Playing · starting audio…",
+        "time": 26137,
+        "audioTime": 24.810521541950113
+      },
+      {
+        "text": "Playing · one-bar loop",
+        "time": 26143.29999999702,
+        "audioTime": 24.816326530612244
+      },
+      {
+        "text": "Idle · ready to play or record",
+        "time": 28233.40000000596,
+        "audioTime": 26.90612244897959
+      }
+    ],
+    "signalPeak": 1.5617847442626953,
+    "contextState": "running",
+    "activeSchedules": []
+  }
+}
