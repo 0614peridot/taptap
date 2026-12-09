@@ -58,7 +58,7 @@ export function PromptPanel({ disabled = false, onGenerate, onLoadBeat }) {
     }
     setPending(false)
     if (result?.ok) {
-      push({ role: 'assistant', beat: result.beat, explanation: result.explanation, warnings: result.warnings ?? [] })
+      push({ role: 'assistant', beat: result.beat, explanation: result.explanation, warnings: result.warnings ?? [], providerLabel: result.providerLabel ?? '' })
       setAnnouncement(`Loaded ${result.beat.name}, ${result.beat.bpm} BPM.`)
     } else {
       const error = result?.error ?? 'Beat generation failed.'
@@ -77,7 +77,7 @@ export function PromptPanel({ disabled = false, onGenerate, onLoadBeat }) {
     <aside className="assistant" aria-labelledby={`${baseId}-title`}>
       <div className="assistant-head">
         <h2 id={`${baseId}-title`}>Beat assistant</h2>
-        <p className="assistant-sub">Describe a beat. Claude builds it in the sequencer.</p>
+        <p className="assistant-sub">Describe a beat. The AI assistant builds it in the sequencer.</p>
       </div>
 
       <div ref={historyRef} className="assistant-history" role="log" aria-label="Beat assistant conversation" tabIndex="0">
@@ -135,7 +135,7 @@ export function PromptPanel({ disabled = false, onGenerate, onLoadBeat }) {
 }
 
 function BeatReply({ message, disabled, onLoad }) {
-  const { beat, explanation, warnings } = message
+  const { beat, explanation, warnings, providerLabel } = message
   return (
     <div className="chat-msg chat-assistant chat-beat">
       <p className="chat-beat-title"><span className="chat-beat-name">{beat.name}</span> <span className="chat-beat-bpm">{beat.bpm} BPM</span></p>
@@ -146,6 +146,7 @@ function BeatReply({ message, disabled, onLoad }) {
       </ul>
       {explanation && <p className="chat-beat-explanation">{explanation}</p>}
       {warnings.length > 0 && <p className="chat-beat-warning">{warnings.join(' ')}</p>}
+      {providerLabel && <p className="chat-beat-provider">via {providerLabel}</p>}
       <button type="button" className="btn btn-quiet chat-load" disabled={disabled} onClick={onLoad}>
         Load again<span className="sr-only">: {beat.name}</span>
       </button>

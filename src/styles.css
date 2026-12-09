@@ -939,6 +939,7 @@ td.current-step .step[aria-pressed="true"] { transform: scale(1.06); box-shadow:
 .chat-beat-sounds li { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .chat-beat-explanation { color: var(--color-text-secondary); }
 .chat-beat-warning { font-size: var(--text-xs); color: var(--color-text-muted); }
+.chat-beat-provider { font-size: var(--text-xs); color: var(--color-text-muted); }
 .chat-load { align-self: flex-start; min-height: 32px; }
 
 .chat-typing { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-muted); }

@@ -9,7 +9,10 @@ Detailed technical notes for people working on the code. For setup and running t
 | `src/App.jsx` | Minimal React UI and UI-owned beat state |
 | `src/ui/PromptPanel.jsx` | Beat assistant chat UI (left column on wide screens, stacked on narrow ones) |
 | `src/ai/generateBeatClient.js` | Posts prompts to `/api/generate-beat`, re-validates, loads via `sequencer.loadBeat` |
-| `server/beatGenerator.js` | Server-only Vite plugin: Claude call, schema, validation, error mapping |
+| `server/beatGenerator.js` | Server-only core and Vite plugin: system prompt, schema, validation, provider selection, request limits, middleware |
+| `server/providers/anthropic.js` | Provider A: Claude request (Anthropic SDK) and Anthropic error mapping |
+| `server/providers/umgpt.js` | Provider B: U-M GPT Toolkit request (`openai` SDK, Responses API) and OpenAI error mapping |
+| `server/generationError.js` | Shared `BeatGenerationError` (status, code, user-facing message) and env reader |
 | `api/generate-beat.js` | Vercel serverless adapter over the same generator (deployment only) |
 | `src/beat/beat.js` | Canonical beat, core and extra track IDs, add/remove track, creation, and validation |
 | `src/beat/sequencerController.js` | Shared step, BPM, sound, preset, Play, and Stop commands |
@@ -190,33 +193,74 @@ How it works:
 
 1. `src/ui/PromptPanel.jsx` sends the prompt through `src/ai/generateBeatClient.js`, which
    POSTs `{ prompt }` to `/api/generate-beat`.
-2. `server/beatGenerator.js` (a Vite plugin registered in `vite.config.js`) calls Claude
-   Opus 5.5 (`claude-opus-5-5`) with the Anthropic SDK. It uses structured outputs (a JSON
-   schema whose sound fields only allow library IDs), low effort, and a cached system
-   prompt that contains the sound catalog and genre guidance. Server-side refusal fallback
-   is enabled.
-3. The reply is checked: BPM is clamped to 60–180, then `normalizeGeneratedBeat` and
-   `assertValidBeat` run on the server and again in the browser. An invalid beat is never
-   loaded; the error shows in the chat and the current beat stays as it was.
+2. `server/beatGenerator.js` (a Vite plugin registered in `vite.config.js`, and wrapped by
+   `api/generate-beat.js` on Vercel) picks a provider and sends it the shared system prompt
+   (sound catalog and genre guidance) and the shared JSON schema (sound fields only allow
+   library IDs):
+   - **Anthropic** (`server/providers/anthropic.js`): Claude Opus 5.5 (`claude-opus-5-5`)
+     through the Anthropic SDK, with structured outputs, low effort, a cached system prompt
+     and server-side refusal fallback.
+   - **U-M GPT Toolkit** (`server/providers/umgpt.js`): the ITS gateway is OpenAI-compatible
+     (plain `OpenAI` client with `apiKey` + `baseURL`, `Authorization: Bearer`, no Azure
+     api-version, no organization header). It uses the Responses API (`responses.create`
+     with `instructions`, `input`, `max_output_tokens`) and strict JSON-schema output
+     (`text.format = { type: 'json_schema', name: 'tap_beat', strict: true }`). The shared
+     schema is already strict-compatible (every object closed with all properties required,
+     no numeric or length keywords), so no per-provider variant is needed.
+3. The reply is checked the same way for both providers: BPM is clamped to 60–180, extra
+   rows beyond four are dropped, then `normalizeGeneratedBeat` and `assertValidBeat` run on
+   the server and again in the browser. An invalid beat is never loaded; the error shows in
+   the chat and the current beat stays as it was. The reply includes `model` (the model
+   that answered), `provider` (`anthropic` or `umgpt`) and `providerLabel` (shown as
+   "via Claude" / "via U-M GPT").
 4. The beat loads through `sequencer.loadBeat`, so it is blocked while recording, like
    presets. Playback is not stopped, which is also what loading a preset does.
 
-Setup: put your key in `.env.local` in the project root (git-ignored), then restart the
-server:
+### Provider selection and settings
+
+Settings are read per request from `.env.local` (dev and preview, via Vite's `loadEnv`,
+which also loads `.env` and `.env.[mode].local`) or from `process.env` (Vercel). See
+`.env.example`.
+
+| Variable | Meaning |
+| --- | --- |
+| `AI_PROVIDER` | `anthropic` or `umgpt` forces a provider (its key must be set, no silent fallback). Empty: Anthropic if `ANTHROPIC_API_KEY` is set, else U-M GPT if `UMGPT_API_KEY` is set, else a `missing_key` 503 that names both options for local and hosted setups. Any other value gives a `bad_config` 503. |
+| `ANTHROPIC_API_KEY` | Anthropic key. |
+| `UMGPT_API_KEY` | U-M GPT Toolkit key ("API Key" on the Toolkit key page). |
+| `UMGPT_BASE_URL` | Gateway Base URL, default `https://api.toolkit.umgpt.umich.edu/v1`. Must start with `http(s)://`. |
+| `UMGPT_MODEL` | Gateway model, default `gpt-5.5`. Must support the Responses API. |
+
+Example `.env.local` for U-M GPT:
 
 ```sh
-ANTHROPIC_API_KEY=sk-ant-...
+UMGPT_API_KEY=your-toolkit-api-key
+UMGPT_BASE_URL=https://api.toolkit.umgpt.umich.edu/v1
+UMGPT_MODEL=gpt-5.5
 ```
 
-The key is read only on the server side. It has no `VITE_` prefix and is never included in
-the browser bundle. The assistant only works with `npm run dev` or `npm run preview`,
-because those commands run the `/api/generate-beat` route. A static host (just `dist/`)
-would need its own server or serverless function for that route. Without a key, the chat
-explains what to add.
+Keys are read only on the server side. They have no `VITE_` prefix and are never included
+in the browser bundle (tests check `src/` and `dist/`). The assistant only works with
+`npm run dev`, `npm run preview` or the Vercel function, because those run the
+`/api/generate-beat` route. A static host (just `dist/`) would need its own server or
+serverless function for that route.
 
-Cost: each generation is one Claude Opus 5.5 request (about 2K input tokens, mostly the
+### Error mapping
+
+Both providers map SDK errors to the same codes: `auth` (401), `permission` (403),
+`rate_limit` (429), `billing` (402), `connection` (502), `overloaded` (503),
+`bad_request` / `api_error` (502), `refusal` (422; Claude `stop_reason: refusal`, U-M GPT
+refusal content, `incomplete_details.reason: content_filter` or a `content_filter` /
+`content_policy_violation` error code), `incomplete` (502; Claude `max_tokens`, U-M GPT
+`status: incomplete`), `invalid_output` (502) and `internal` (500). Messages name the
+provider and the variable to check, never a key value.
+
+### Cost
+
+Claude: each generation is one Claude Opus 5.5 request (about 2K input tokens, mostly the
 cached system prompt, and a few hundred output tokens). At $4 / $20 per million input /
 output tokens, that is roughly 1–3 US cents per beat, and less when the prompt cache is warm.
+U-M GPT Toolkit: one request per beat, billed monthly to the Toolkit key at the ITS rate for
+the chosen model (see [ITS pricing](https://its.umich.edu/computing/ai/pricing#toolkit-costs)).
 
 ## Audio assets
 

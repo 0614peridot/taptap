@@ -5,7 +5,7 @@ export const GENERATE_BEAT_ENDPOINT = '/api/generate-beat'
 
 /**
  * POSTs { prompt } to the local server route and re-validates the returned beat.
- * Resolves to { ok: true, beat, explanation, warnings, latencyMs } or { ok: false, error }.
+ * Resolves to { ok: true, beat, explanation, warnings, latencyMs, providerLabel } or { ok: false, error }.
  * Never throws. The API key lives only on the server.
  */
 export async function requestGeneratedBeat(prompt, { fetchImpl = globalThis.fetch, signal } = {}) {
@@ -44,6 +44,8 @@ export async function requestGeneratedBeat(prompt, { fetchImpl = globalThis.fetc
     explanation: typeof payload.explanation === 'string' ? payload.explanation : '',
     warnings: [...(payload.warnings ?? []), ...result.warnings],
     latencyMs: payload.latencyMs ?? null,
+    // Display-only name of the server's AI provider, e.g. "Claude" or "U-M GPT".
+    providerLabel: typeof payload.providerLabel === 'string' ? payload.providerLabel.slice(0, 40) : '',
   }
 }
 

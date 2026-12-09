@@ -1,26 +1,34 @@
-import Anthropic from '@anthropic-ai/sdk'
 import { getSoundCatalogForPrompt, SOUND_CATALOG } from '../src/audio/soundLibrary.js'
 import { normalizeGeneratedBeat } from '../src/beat/generatedBeat.js'
 import { assertValidBeat, getTrackIds, MAX_BPM, MAX_EXTRA_TRACKS, MIN_BPM, STEPS_PER_BAR, TRACK_IDS } from '../src/beat/beat.js'
+import { BeatGenerationError, readEnv } from './generationError.js'
+import { createAnthropicProvider } from './providers/anthropic.js'
+import { createUmgptProvider } from './providers/umgpt.js'
+
+export { MODEL, mapAnthropicError } from './providers/anthropic.js'
+export { DEFAULT_UMGPT_BASE_URL, DEFAULT_UMGPT_MODEL, mapUmgptError } from './providers/umgpt.js'
 
 /**
- * Server-side beat generation (Phase B). Runs only inside the Vite dev/preview server,
- * so ANTHROPIC_API_KEY never reaches the browser bundle. The key is never logged.
+ * Server-side beat generation core (Phase B). Runs only on the server (Vite dev/preview
+ * middleware or the Vercel function), so API keys never reach the browser bundle and are
+ * never logged.
  *
- * Flow: prompt -> Claude (structured JSON output) -> clamp BPM -> normalizeGeneratedBeat
- * -> assertValidBeat -> canonical beat JSON for the client.
+ * Flow: prompt -> provider (Anthropic Claude or U-M GPT Toolkit, structured JSON output)
+ * -> clamp BPM -> normalizeGeneratedBeat -> assertValidBeat -> canonical beat JSON.
+ * The prompt, schema, validation, limits and middleware here are shared by both providers;
+ * provider-specific request and error code lives in ./providers/.
  */
 
-export const MODEL = 'claude-opus-5-5'
 export const MAX_PROMPT_LENGTH = 300
 export const ROUTE = '/api/generate-beat'
-const FALLBACK_BETA = 'server-side-fallback-2026-07-01'
 const MAX_BODY_BYTES = 8 * 1024
 
 const SOUND_IDS = SOUND_CATALOG.map(({ id }) => id)
 
 /**
- * JSON schema for structured outputs. Numeric, string-length and array-length constraints
+ * JSON schema for structured outputs, shared by both providers. It is also valid for
+ * OpenAI strict mode: every object lists all properties as required and sets
+ * additionalProperties: false, and no unsupported keywords are used. Numeric, string-length and array-length constraints
  * are not supported by structured outputs, so the BPM range, the 16-step row length and
  * the maximum of four extra tracks are stated in descriptions and enforced afterwards
  * (BPM clamping, extra rows beyond four dropped with a warning, normalizeGeneratedBeat).
@@ -129,97 +137,73 @@ export function validateModelOutput(output) {
   return { ok: true, beat: result.beat, warnings: [...warnings, ...result.warnings] }
 }
 
-class BeatGenerationError extends Error {
-  constructor(status, code, message) {
-    super(message)
-    this.status = status
-    this.code = code
-  }
-}
+/** Explicit AI_PROVIDER values. Unset or empty means auto-pick. */
+export const PROVIDER_IDS = Object.freeze(['anthropic', 'umgpt'])
 
-/** Maps typed SDK errors to user-facing messages. Never includes the key. */
-export function mapAnthropicError(error) {
-  if (error instanceof BeatGenerationError) return error
-  if (error instanceof Anthropic.AuthenticationError) {
-    return new BeatGenerationError(401, 'auth', 'API key invalid. Check ANTHROPIC_API_KEY in .env.local and restart the server.')
-  }
-  if (error instanceof Anthropic.PermissionDeniedError) {
-    return new BeatGenerationError(403, 'permission', 'This API key is not allowed to use Claude Opus 5.5.')
-  }
-  if (error instanceof Anthropic.RateLimitError) {
-    return new BeatGenerationError(429, 'rate_limit', 'Rate limited. Try again in a moment.')
-  }
-  if (error instanceof Anthropic.APIConnectionError) {
-    return new BeatGenerationError(502, 'connection', 'Could not reach the Claude API. Check your internet connection.')
-  }
-  if (error instanceof Anthropic.APIError) {
-    if (error.status === 402 || error.type === 'billing_error') {
-      return new BeatGenerationError(402, 'billing', 'Billing problem on the Anthropic account. Add credits in the Anthropic Console.')
-    }
-    if (error.status === 529 || error.type === 'overloaded_error' || error instanceof Anthropic.InternalServerError) {
-      return new BeatGenerationError(503, 'overloaded', 'Claude is busy right now. Try again in a moment.')
-    }
-    if (error instanceof Anthropic.BadRequestError) {
-      const detail = error.apiMessage ? `: ${error.apiMessage}` : ''
-      return new BeatGenerationError(502, 'bad_request', `The Claude API rejected the request${detail}`)
-    }
-    return new BeatGenerationError(502, 'api_error', `Claude API error (${error.status ?? 'unknown'}). Try again.`)
-  }
-  return new BeatGenerationError(500, 'internal', 'Something went wrong while generating the beat.')
+export const MISSING_KEY_MESSAGE = 'The AI beat assistant is not set up. Add ANTHROPIC_API_KEY (Anthropic Claude) or UMGPT_API_KEY (U-M GPT Toolkit). Running locally: put the key in .env.local and restart the dev server. Hosted (e.g. Vercel): add it to the project\'s environment variables and redeploy.'
+
+function hasVars(env, provider) {
+  return provider.requiredVars.every((name) => readEnv(env, name))
 }
 
 /**
- * Creates the generator. `getApiKey` is read per request so a missing key gives a clear
- * error instead of crashing the server. `createClient` is injectable for tests.
+ * Picks the provider for one request. AI_PROVIDER=anthropic|umgpt forces one; otherwise
+ * Anthropic if ANTHROPIC_API_KEY is set, else U-M GPT if its required vars are set, else
+ * a clear missing_key 503. Never reveals values, only variable names.
  */
-export function createBeatGenerator({ getApiKey, createClient = (apiKey) => new Anthropic({ apiKey, timeout: 90_000 }), now = () => Date.now() }) {
-  let client = null
-  let clientKey = null
+export function selectProvider(env, providers) {
+  const requested = readEnv(env, 'AI_PROVIDER').toLowerCase()
+  if (requested) {
+    const provider = providers[requested]
+    if (!provider) {
+      throw new BeatGenerationError(503, 'bad_config', `AI_PROVIDER must be "anthropic" or "umgpt" (or left empty to auto-pick), not "${requested.slice(0, 40)}".`)
+    }
+    const missing = provider.requiredVars.filter((name) => !readEnv(env, name))
+    if (missing.length) {
+      throw new BeatGenerationError(503, 'missing_key', `AI_PROVIDER is set to ${requested}, but ${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} missing. Add ${missing.length > 1 ? 'them' : 'it'} to .env.local (local) or your host's environment variables (hosted), then restart or redeploy.`)
+    }
+    return provider
+  }
+  if (hasVars(env, providers.anthropic)) return providers.anthropic
+  if (hasVars(env, providers.umgpt)) return providers.umgpt
+  throw new BeatGenerationError(503, 'missing_key', MISSING_KEY_MESSAGE)
+}
 
-  function getClient() {
-    const apiKey = getApiKey()
-    if (!apiKey) {
-      throw new BeatGenerationError(503, 'missing_key', 'The AI beat assistant is not set up: add ANTHROPIC_API_KEY to .env.local and restart the dev server.')
-    }
-    if (!client || clientKey !== apiKey) {
-      client = createClient(apiKey)
-      clientKey = apiKey
-    }
-    return client
+/**
+ * Creates the generator. Env is read per request so a missing key gives a clear error
+ * instead of crashing the server. `getEnv` returns the server-side env object (process.env
+ * or Vite's loadEnv result). `getApiKey` is the older Anthropic-only form, kept for callers
+ * and tests. `createClient` (Anthropic) and `createUmgptClient` are injectable for tests.
+ */
+export function createBeatGenerator({ getEnv, getApiKey, createClient, createUmgptClient, now = () => Date.now() }) {
+  const readEnvObject = getEnv ?? (() => ({ ANTHROPIC_API_KEY: getApiKey?.() ?? '' }))
+  const providers = {
+    anthropic: createAnthropicProvider(createClient ? { createClient } : {}),
+    umgpt: createUmgptProvider(createUmgptClient ? { createClient: createUmgptClient } : {}),
   }
 
   async function generate(prompt) {
     const started = now()
+    let provider = null
     try {
       if (typeof prompt !== 'string' || !prompt.trim()) throw new BeatGenerationError(400, 'invalid_prompt', 'Describe the beat you want first.')
       if (prompt.length > MAX_PROMPT_LENGTH) throw new BeatGenerationError(400, 'invalid_prompt', `Keep the description under ${MAX_PROMPT_LENGTH} characters.`)
 
-      const response = await getClient().beta.messages.create({
-        model: MODEL,
-        max_tokens: 4000,
-        betas: [FALLBACK_BETA],
-        fallbacks: 'default',
-        system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
-        output_config: { effort: 'low', format: { type: 'json_schema', schema: buildBeatSchema() } },
-        messages: [{ role: 'user', content: `Make a beat for: ${prompt.trim()}` }],
+      const env = readEnvObject() ?? {}
+      provider = selectProvider(env, providers)
+      const { text, model } = await provider.complete({
+        env, systemPrompt: SYSTEM_PROMPT, schema: buildBeatSchema(), userMessage: `Make a beat for: ${prompt.trim()}`,
       })
 
-      if (response.stop_reason === 'refusal') {
-        throw new BeatGenerationError(422, 'refusal', 'Claude declined this request. Try describing the beat differently, for example by genre, tempo or mood.')
-      }
-      if (response.stop_reason === 'max_tokens') {
-        throw new BeatGenerationError(502, 'incomplete', 'The reply was cut off before the beat was complete. Try again.')
-      }
-      const text = response.content.filter((block) => block.type === 'text').map((block) => block.text).join('')
       let output
       try {
         output = JSON.parse(text)
       } catch {
-        throw new BeatGenerationError(502, 'invalid_output', 'Claude returned an unreadable beat. Your current beat was not changed. Try again.')
+        throw new BeatGenerationError(502, 'invalid_output', `${provider.label} returned an unreadable beat. Your current beat was not changed. Try again.`)
       }
       const result = validateModelOutput(output)
       if (!result.ok) {
-        throw new BeatGenerationError(502, 'invalid_output', `Claude returned an invalid beat (${result.errors.join(' ')}). Your current beat was not changed.`)
+        throw new BeatGenerationError(502, 'invalid_output', `${provider.label} returned an invalid beat (${result.errors.join(' ')}). Your current beat was not changed.`)
       }
       return {
         status: 200,
@@ -228,14 +212,18 @@ export function createBeatGenerator({ getApiKey, createClient = (apiKey) => new 
           beat: result.beat,
           explanation: typeof output.explanation === 'string' ? output.explanation.trim().slice(0, 400) : '',
           warnings: result.warnings,
-          model: response.model,
+          model,
+          provider: provider.id,
+          providerLabel: provider.label,
           latencyMs: now() - started,
         },
       }
     } catch (error) {
-      const mapped = mapAnthropicError(error)
+      const mapped = error instanceof BeatGenerationError
+        ? error
+        : provider ? provider.mapError(error) : new BeatGenerationError(500, 'internal', 'Something went wrong while generating the beat.')
       if (mapped.code === 'internal') console.error('[beat-generator] unexpected error:', error?.name ?? 'Error')
-      else if (!['invalid_prompt', 'missing_key'].includes(mapped.code)) console.warn(`[beat-generator] ${mapped.code} (${mapped.status})`)
+      else if (!['invalid_prompt', 'missing_key', 'bad_config'].includes(mapped.code)) console.warn(`[beat-generator] ${provider?.id ?? 'none'} ${mapped.code} (${mapped.status})`)
       return { status: mapped.status, body: { ok: false, code: mapped.code, error: mapped.message } }
     }
   }
@@ -296,8 +284,8 @@ export function createGenerateBeatMiddleware(generator) {
 }
 
 /** Vite plugin: serves POST /api/generate-beat in both `vite` (dev) and `vite preview`. */
-export function beatGeneratorPlugin({ getApiKey }) {
-  const middleware = createGenerateBeatMiddleware(createBeatGenerator({ getApiKey }))
+export function beatGeneratorPlugin({ getEnv, getApiKey }) {
+  const middleware = createGenerateBeatMiddleware(createBeatGenerator({ getEnv, getApiKey }))
   return {
     name: 'tap-beat-generator',
     configureServer(server) { server.middlewares.use(ROUTE, middleware) },
