@@ -1,241 +1,195 @@
-# TAP Beat Maker
+# TAP: a tangible AI beat maker
 
-Sections 1–5 of the React browser prototype. Requires Node.js 22.12+
-(Node.js 24 is recommended) and npm.
+TAP is a browser beat maker. Tap a rhythm on the on-screen Tap Pad, record it, and TAP
+quantizes it onto a one-bar, 16-step grid that you can edit and replay. It comes with a
+library of 43 sounds, 10 genre presets, a WAV download, and an optional **Beat assistant**
+powered by Claude: describe a beat ("slow acid groove with piano") and it builds one in the
+sequencer.
+
+![TAP running in Chrome with the Boom Bap preset loaded](docs/screenshot.png)
+
+## Requirements
+
+| What | Version / notes |
+| --- | --- |
+| [Node.js](https://nodejs.org/) | **20.19 or newer** (Vite 8 requires `^20.19.0 \|\| >=22.12.0`). Node 22 or 24 LTS is recommended; the project was built and tested with Node 24.14. Check with `node -v`. |
+| npm | Comes with Node.js (tested with npm 11.9). |
+| Browser | A recent desktop Chrome or Safari (Edge and Firefox should also work). |
+| Anthropic API key | **Optional.** Only the Beat assistant chat needs it. Everything else works without a key. |
+
+Developed on macOS; the commands are the same on Windows and Linux. No database, no other services, and no sound
+downloads at runtime: all audio files are in the repo.
+
+## Quick start
 
 ```sh
+git clone https://github.com/umsi-vibe/final-0614peridot.git
+cd final-0614peridot
 npm install
 npm run dev
 ```
 
-`npm run build` creates `dist/`; `npm run preview` serves that build.
-`npm test` verifies the shared beat contract, input boundary, tap preview,
-audio activation/recovery, sequencer edits, transport lifecycle, recording cancellation,
-clock alignment, quantization boundaries, rendered control semantics, and sample files.
+Then open **http://localhost:5173** (the exact URL Vite prints in the terminal).
 
-## Module boundaries
+- The default beat is **empty**. To hear something right away, pick a beat under
+  **Sample beat**, click **Load preset**, then press **Play**.
+- Browsers only allow sound after you interact with the page, so the first click (or tap)
+  turns audio on. The first sound may take a moment while the samples load.
+- Stop the server with `Ctrl+C` in the terminal.
 
-| Module | Responsibility |
+## Setting up the AI beat assistant (optional)
+
+Skip this section if you don't need the chat. Without a key, the chat replies with a
+"not set up" message and the rest of the app works normally.
+
+1. **Get an API key.** Sign in at [console.anthropic.com](https://console.anthropic.com/),
+   open **API Keys**, and create a key (it starts with `sk-ant-`). This is an Anthropic
+   Console account with API credits, which is separate from a claude.ai subscription.
+2. **Create a file named `.env.local`** in the project folder (next to `package.json`)
+   containing one line:
+
+   ```
+   ANTHROPIC_API_KEY=sk-ant-your-key-here
+   ```
+
+   You can copy the template `.env.example`, or use a terminal:
+
+   macOS / Linux:
+
+   ```sh
+   echo "ANTHROPIC_API_KEY=sk-ant-your-key-here" > .env.local
+   ```
+
+   Windows (PowerShell):
+
+   ```powershell
+   Set-Content -Path .env.local -Value "ANTHROPIC_API_KEY=sk-ant-your-key-here" -Encoding ascii
+   ```
+
+   Or create the file in any text editor. Make sure it is named exactly `.env.local`
+   and not `.env.local.txt`.
+3. **Restart the dev server** (`Ctrl+C`, then `npm run dev` again). The key is read when the
+   server starts.
+
+Notes:
+
+- The key stays on the server. The browser only calls the local route
+  `/api/generate-beat`; the key is never sent to the browser or put in the JavaScript
+  bundle. `.env.local` is git-ignored, so it won't be committed.
+- Model: Claude Opus 5.5 (`claude-opus-5-5`). Each generated beat is one request and costs
+  about 1–3 US cents.
+- The assistant works with `npm run dev` and `npm run preview`.
+
+## How to use it
+
+1. **Play a sample beat.** Choose one under **Sample beat** (Boom Bap, Deep House, Trap,
+   Drum & Bass, …), click **Load preset**, then press **Play**. Move the **BPM** slider
+   (60–180) to change the tempo while it plays. **Stop** stops it.
+2. **Record with the Tap Pad.** Under **Tap your rhythm**, choose a track (Kick, Snare, …),
+   then press **Record**. After a four-beat count-in, click or tap the big **Tap Pad**
+   in rhythm for four beats (one bar). Your taps are snapped to the nearest 16th step and
+   replace that track. You can also focus the pad and press Space or Enter.
+3. **Edit steps.** Click any cell in the grid to turn a step on or off.
+4. **Change sounds.** Click a row's sound name (for example "Starter Kick") to choose another
+   sound from the library. Press the small **▶** button at the start of a row to preview
+   just that row.
+5. **Add tracks.** **+ Add track** adds a row below the four core rows, up to 8 rows. The
+   **×** button removes an added row.
+6. **Ask the Beat assistant** (needs an API key, see above). Type a description such as
+   "industrial techno, 136 BPM, metallic", "lo-fi with piano" or "slow acid groove", or
+   click one of the quick prompts. The generated beat loads into the grid, where you can
+   keep editing it.
+7. **Download a WAV.** Under **Download this beat**, choose a length (15, 30 or 60 seconds)
+   and click **Download Beat**.
+
+On wide screens the layout has three columns (Beat assistant, sequencer, Tap Pad). On
+narrower windows the panels stack: sequencer, Beat assistant, Tap Pad, then download.
+
+## Other commands
+
+| Command | What it does |
 | --- | --- |
-| `src/App.jsx` | Minimal React UI and UI-owned beat state |
-| `src/ui/PromptPanel.jsx` | Beat assistant chat UI (sidebar / bottom sheet) |
-| `src/ai/generateBeatClient.js` | Posts prompts to `/api/generate-beat`, re-validates, loads via `sequencer.loadBeat` |
-| `server/beatGenerator.js` | Server-only Vite plugin: Claude call, schema, validation, error mapping |
-| `src/beat/beat.js` | Canonical beat, core and extra track IDs, add/remove track, creation, and validation |
-| `src/beat/sequencerController.js` | Shared step, BPM, sound, preset, Play, and Stop commands |
-| `src/beat/recordingController.js` | Isolated one-bar takes, recording states, cancellation, and selected-track commit |
-| `src/audio/audioEngine.js` | Lazy Tone.js sample loading and audio-clock sample commands |
-| `src/audio/playbackScheduler.js` | One Tone transport, sixteenth-note scheduling, loop, and playhead |
-| `src/audio/recordingScheduler.js` | Audio-clock count-in, aligned capture window, and phase progress |
-| `src/audio/soundLibrary.js` | Shared sound library (ID, label, category, file, gain) and prompt catalog |
-| `src/audio/samples.js` | Deployment-base-aware resolution of a slot's sound (and its fallback) to a file and gain |
-| `src/beat/presets.js` | Sample beats: BPM, four slot sounds and the 4 × 16 pattern |
-| `src/beat/generatedBeat.js` | `normalizeGeneratedBeat()` validator for beats made outside the app (future AI chat) |
-| `src/ui/SoundPicker.jsx` | Per-row sound picker (listbox grouped by category) |
-| `src/input/inputController.js` | Shared `handleTap` command for every input adapter |
-| `src/input/trackpadAdapter.js` | Primary `pointerdown` translation; no raw trackpad sensing |
-| `src/input/tapPreviewController.js` | Shared immediate tap feedback, audio activation, and preview command |
-| `src/quantization/timing.js` | Pure timing primitives, independent of UI and audio |
+| `npm test` | Runs the automated tests (Node's built-in test runner, no browser needed). |
+| `npm run build` | Builds the production site into `dist/`. |
+| `npm run preview` | Serves the built `dist/` at http://localhost:4173. Run `npm run build` first. The AI assistant works here too. |
+| `npm run generate:library` | Optional. Regenerates the synthesized sound library in `public/sounds/library/`. |
+| `npm run generate:sounds` | Optional. Regenerates the procedural fallback kit in `public/sounds/kits/procedural/`. |
 
-The canonical app beat follows the Week 1 PRD: `id`, `name`, integer `bpm`
-(60–180, default 120), `timeSignature: [4, 4]`, `stepsPerBar: 16`, and
-exactly `kick`, `snare`, `hihat`, and `clap` arrays of 16 Boolean values each.
-The project-wide PRD's binary API illustration is a future boundary conversion;
-binary values are rejected in app state. Each created track owns a separate array.
+The generated sounds are already committed, so you never need the `generate:*` commands to
+run the app.
 
-Browser and future hardware adapters must call the same input controller's
-`handleTap({ track, source, timestampMs })`. Its single `onTap` callback captures
-recording input synchronously before preview audio activation or loading. Timestamp
-receipt with `performance.now()` unless device clocks have been explicitly
-aligned. Tone scheduling uses seconds on the audio clock; do not pass input
-milliseconds directly to an audio command. Hardware transport is intentionally
-not implemented.
+## Deploying (optional)
 
-The audio factory has no side effects until `initialize()` is called from a user
-gesture. After initialization, `trigger(track, audioTimeSeconds)` plays a sample;
-`dispose()` releases it. No component owns sample scheduling. Kick is selected
-by default; select any drum and press the Tap Pad to hear it. Track selection or
-the first tap activates audio and loads the local samples; this initial load may
-delay the first sound. Later taps use the immediate audio clock. Every accepted
-tap flashes the pad and increments its visible count. Activation or sample
-loading failures display an error, and the next interaction retries.
+The repo is ready for [Vercel](https://vercel.com/): `vercel.json` builds the Vite site, and
+`api/generate-beat.js` serves the Beat assistant as a serverless function using the same
+code as the dev server. Import the repo in Vercel and add `ANTHROPIC_API_KEY` under
+**Project Settings → Environment Variables**. A plain static host (only `dist/`) works for
+everything except the assistant.
 
-The pad uses only `pointerdown` for pointer playback, tracks the active pointer
-through release/cancel/capture loss, and ignores secondary pointers and buttons.
-Space or Enter on the focused pad provides a keyboard fallback with repeats
-ignored. Enable macOS Tap to Click or physically click with the cursor over the
-pad. Native trackpad contact sensing and haptics are not used.
+Warning: on a public deployment, anyone who opens the site can use the chat, and every
+request is billed to your API key.
 
-Toggle any of the 64 sequencer cells to edit the beat, then press Play for a
-one-bar loop. A single Tone transport schedules all tracks together on sixteenth
-notes. The playhead follows scheduled audio through Tone Draw. Stop cancels
-voices (including starts queued by audio lookahead), removes the scheduled event,
-and resets the transport and visible position to step 1. The shared Stop command
-also invalidates pending tap previews, so taps waiting for audio loading cannot
-sound after Stop; new taps remain available. Repeated Play commands
-and canceled audio-loading requests cannot add duplicate schedules. BPM ranges
-from 60 to 180; changing it during playback preserves every step. Browser and
-future hardware controls can call the same sequencer controller commands.
+## Troubleshooting
 
-Press Record for an audible and visual four-beat count-in, then tap for exactly
-four beats. The state flow is Idle → Count-in → Recording → Ready. Recording
-stops playback and freezes the selected track and BPM until completion or Stop.
-Step editing, Clear Selected Track, and Play also lock during the take. After a
-successful take, only the armed track is replaced; an empty take clears that track.
-Stop during count-in, audio loading, or recording cancels and preserves the beat.
-Clear Selected Track is also available outside a take.
+| Problem | Fix |
+| --- | --- |
+| No sound | The default beat is empty: load a preset and press Play. Click the page once to turn audio on. Check that the tab and the computer are not muted. In Safari, open **Safari → Settings for This Website** and set **Auto-Play** to **Allow All Auto-Play**. |
+| The chat says "The AI beat assistant is not set up" | `.env.local` is missing, is in the wrong folder, has the wrong variable name, or the server was not restarted after you created it. |
+| Chat error "API key invalid" (HTTP 401) | The key is wrong or revoked. Create a new key in the Console. |
+| Chat error about billing (HTTP 402) | Add credits to your Anthropic Console account. |
+| Port 5173 is already in use | Vite automatically picks the next free port (5174, …). Open the URL it prints. |
+| `http://127.0.0.1:5173` doesn't load | On some machines (macOS included) the dev server listens only on IPv6 `localhost` (`[::1]`). Use `http://localhost:5173` or the URL Vite prints. If you need an IPv4 address, run `npm run dev -- --host 127.0.0.1`. |
+| `npm install` or `npm run dev` fails with an engine or syntax error | Your Node.js is too old. Install Node 22 or 24 LTS from [nodejs.org](https://nodejs.org/), then delete `node_modules` and run `npm install` again. |
+| Debugging audio | The browser console shows `[TAP audio diag]` messages (temporary diagnostics) that trace audio start-up and sample loading. They are informational, not errors. |
 
-The recording scheduler maps an explicit future Tone audio-clock start to
-`performance.now()` after audio activation. Count-in tones are scheduled directly
-on the audio clock. Tone context callbacks derive display phase and completion
-from the immediate audio clock, so delayed callbacks never extend the capture
-window. Every take is protected against stale callbacks after Stop or restart.
-The capture window includes its start and excludes its exact end. Stored taps
-round to the nearest sixteenth; duplicate steps collapse. Late in-window taps
-clamp to step 16, rather than wrapping to step 1. Immediate preview sound stays
-unquantized. Tempo can change during playback, but is fixed for a recording.
+## Project structure
 
-Native buttons and the BPM slider support keyboard use; the focused Tap Pad
-accepts Space or Enter without key-repeat duplicates. The screen labels selected
-tracks and workflow status, uses symbols and borders as well as color, and shows
-visible focus states. The sequencer scroll region is keyboard focusable when
-needed at narrower widths. The layout switches to two panels at laptop widths.
-An independent headless Chrome audit verified core content at 1366 × 768 and
-internal sequencer scrolling at 390 px width. Live audible playback, MacBook Tap
-to Click, and cross-browser compatibility still need manual verification; these
-are not claimed by the automated tests or the headless layout audit.
+| Path | Contents |
+| --- | --- |
+| `src/beat/` | Beat data model, validation, presets, and the sequencer and recording controllers (shared commands) |
+| `src/audio/` | Tone.js audio engine, playback and recording schedulers, sound library, WAV export |
+| `src/input/` | Input adapters (trackpad / pointer, keyboard) behind one shared `handleTap` command |
+| `src/quantization/` | Pure timing and quantization helpers |
+| `src/ui/` | React components: Beat assistant chat, sound picker, track colors (`src/App.jsx` is the main screen) |
+| `src/ai/` | Browser client for `/api/generate-beat` |
+| `server/` | Vite dev/preview plugin that calls Claude (server-side only) |
+| `api/` | Vercel serverless function for the same route |
+| `public/sounds/` | Audio: starter kit, procedural fallback kit, and the 43-sound library |
+| `scripts/` | Sound generation and processing scripts |
+| `tests/` | Automated tests (`node --test`) |
+| `docs/` | Screenshot and [developer notes](docs/developer-notes.md) |
+| `MDs/`, `artifacts/`, `sample-sources/` | Project PRDs and checklists, Week 1 verification evidence, original sample files and licenses |
 
-## Sound library and presets
+## Architecture notes
 
-The four rows are fixed slots with canonical IDs (`kick`, `snare`, `hihat`, `clap`), so
-hardware can address them, but each slot can play any sound from the library. The beat
-stores the choice next to its steps:
+- **Hardware-ready input.** The UI, beat data, audio scheduling and input adapters are
+  separate. Every input (pointer, keyboard, and later a physical pad) goes through the same
+  `handleTap` command and the same sequencer and recording commands, so hardware can be
+  added without rewriting the beat logic.
+- **Tracks.** A beat always has 4 core tracks (kick, snare, hi-hat, clap slots, which future
+  hardware maps to), plus up to 4 browser-only extra tracks, with 16 steps each. Any library
+  sound can go in any slot.
+- **Audio.** Tone.js schedules playback on the audio clock with one transport, so all
+  tracks stay in sync. Recording uses an audio-clock count-in and quantizes taps to 16th
+  notes. WAV export renders offline with the same sounds and gains.
+- **AI.** The server asks Claude for a beat in a strict JSON schema that only allows library
+  sound IDs, then validates it on the server and again in the browser before loading it.
 
-```js
-beat.sounds = { kick: 'kick-808', snare: 'snare-tight', hihat: 'hat-closed', clap: 'acid-stab-c' }
-```
+More detail: [docs/developer-notes.md](docs/developer-notes.md).
 
-`createBeat()` assigns the starter kit (`starter-kick`, `starter-snare`, `starter-hihat`,
-`starter-clap`); `assertValidBeat` rejects unknown sound IDs. Beats saved before `sounds`
-existed stay valid and get those defaults (`normalizeBeat`, used by the sequencer).
+## Credits and licenses
 
-The library (`src/audio/soundLibrary.js`) holds 43 fixed-pitch one-shots in eight
-categories: Kicks, Snares, Hats, Claps, Percussion, Acid (303-style stabs at C, E♭, F
-and G, all in C minor), Industrial and Melodic (piano, electric piano, house stab,
-strings, organ, pluck, bell, sub bass). The UI shows the sound name per row; the row's
-colour stays the slot identity.
+- **Starter kit samples** (`public/sounds/kits/starter/`): CC0 1.0, from public-domain
+  sources. See [SOURCES.md](public/sounds/kits/starter/SOURCES.md).
+- **Sound library** (`public/sounds/library/`) and **procedural kit**
+  (`public/sounds/kits/procedural/`): original sounds synthesized by this project's scripts,
+  dedicated to CC0 1.0. See [library license](public/sounds/library/LICENSE.md) and
+  [procedural kit license](public/sounds/kits/procedural/LICENSE.md).
+- **Fonts:** Instrument Serif and Nunito Sans, SIL Open Font License (license texts in
+  `src/assets/fonts/`).
+- **Libraries:** React, Tone.js, Vite and the Anthropic SDK, under their own licenses.
 
-Shared commands (browser now, hardware later), all locked while recording:
+## AI assistance disclosure
 
-- `sequencer.setTrackSound(trackId, soundId)` changes one slot's sound, stopped or playing.
-- `sequencer.loadPreset(presetId)` loads a sample beat (BPM, sounds and pattern).
-- `sequencer.loadBeat(beat)` loads any valid beat.
-
-Presets (`src/beat/presets.js`): Starter Beat 92, Boom Bap 90, Deep House 124, Warehouse
-Techno 130, Industrial Techno 136, Acid House 126, Trap 140, Lo-fi Chill 80, Drum & Bass 172
-and Piano House 122 BPM.
-
-Live playback loads sounds on demand: audio activation preloads the four assigned sounds,
-and choosing a new sound loads it in the background. While it loads, the slot keeps
-playing its previous sound; a tap waits for the new one. Each slot is one voice, so a new
-hit cuts the slot's previous hit; WAV export does the same and uses the same file and gain
-per slot (`getSlotSoundCandidates` in `src/audio/samples.js`). If a sound cannot load, that
-slot falls back to the procedural kit sample for its track.
-
-## Extra tracks (browser-only)
-
-Below the four core rows, **+ Add track** adds a row, up to 8 rows in total. Each extra
-row has a stable ID (`extra-1`, `extra-2`, …; a new row gets one above the highest current extra ID), its own 16
-steps and a library sound, and the same controls as the core rows (preview, sound
-picker, steps) plus a × button to remove it. Core rows cannot be removed. Extra rows are
-ordered by when they were added and get their own colours (peach, rose, gold, lilac, by
-position). Beats saved without extras stay valid.
-
-```js
-beat.extraTracks = ['extra-1', 'extra-3']           // order of the extra rows
-beat.tracks['extra-1'] = [true, false, ...]          // 16 Booleans, like core rows
-beat.sounds['extra-1'] = 'perc-conga'
-```
-
-Shared commands, locked while recording like every other edit:
-
-- `sequencer.addTrack(soundId?)` returns the new track ID (or `null` at 8 tracks or while
-  recording). Without a sound it picks the first unused percussion sound, then melodic.
-- `sequencer.removeTrack(trackId)` removes an extra track. Removing the selected track
-  selects Kick; removing a row that is being soloed stops the preview.
-- `toggleStep`, `setTrackSound`, `clearTrack`, `previewTrackPattern`, recording, the Tap
-  Pad, live playback and WAV export all work for extra tracks, with the same per-sound
-  gain and one-voice-per-row choking. An extra row whose sound fails to load falls back to
-  the procedural kit sample closest to its sound's category.
-
-**Hardware note.** Hardware (planned for Week 3) stays mapped to the four core tracks
-(`kick`, `snare`, `hihat`, `clap`, `CORE_TRACK_IDS`). Extra tracks are browser-only for
-now: only the browser UI adds, removes, selects or records into them. The shared input
-command (`handleTap`) accepts extra-track IDs so the Tap Pad can record into them, but a
-hardware adapter should only send core IDs.
-
-**Headroom.** The master stays at -6 dB with up to 8 rows. The starter kit plus the four
-default extra sounds all hitting on one step peak at about -1.6 dBFS. Stacking many loud
-low-end sounds (for example 6-8 kicks or 808s) on the same step can exceed 0 dBFS; export
-then hard-clips at full scale and live playback clips in the browser.
-
-For the future AI chat: `getSoundCatalogForPrompt()` lists every sound ID by category for
-a prompt, and `normalizeGeneratedBeat(json)` turns model output into a canonical beat (or
-readable errors) that can be passed to `sequencer.loadBeat`.
-
-## AI beat assistant
-
-The **Beat assistant** (left sidebar on wide screens, a "Beat assistant" button and bottom
-sheet on phones) turns a description such as "industrial techno" or "slow acid groove with
-piano" into a beat: a name, a BPM, one library sound per row and a 4×16 pattern, plus up to four
-optional extra rows (`extraTracks: [{ sound, pattern }]`) for richer genres. Loading a
-generated beat replaces any extra rows you had. The beat
-loads into the sequencer, where you can keep editing it. Earlier replies have a
-"Load again" button.
-
-How it works:
-
-1. `src/ui/PromptPanel.jsx` sends the prompt through `src/ai/generateBeatClient.js`, which
-   POSTs `{ prompt }` to `/api/generate-beat`.
-2. `server/beatGenerator.js` (a Vite plugin registered in `vite.config.js`) calls Claude
-   Opus 5.5 (`claude-opus-5-5`) with the Anthropic SDK. It uses structured outputs (a JSON
-   schema whose sound fields only allow library IDs), low effort, and a cached system
-   prompt that contains the sound catalog and genre guidance. Server-side refusal fallback
-   is enabled.
-3. The reply is checked: BPM is clamped to 60–180, then `normalizeGeneratedBeat` and
-   `assertValidBeat` run on the server and again in the browser. An invalid beat is never
-   loaded; the error shows in the chat and the current beat stays as it was.
-4. The beat loads through `sequencer.loadBeat`, so it is blocked while recording, like
-   presets. Playback is not stopped, which is also what loading a preset does.
-
-Setup: put your key in `.env.local` in the project root (git-ignored), then restart the
-server:
-
-```sh
-ANTHROPIC_API_KEY=sk-ant-...
-```
-
-The key is read only on the server side. It has no `VITE_` prefix and is never included in
-the browser bundle. The assistant only works with `npm run dev` or `npm run preview`,
-because those commands run the `/api/generate-beat` route. A static host (just `dist/`)
-would need its own server or serverless function for that route. Without a key, the chat
-explains what to add.
-
-Cost: each generation is one Claude Opus 5.5 request (about 2K input tokens, mostly the
-cached system prompt, and a few hundred output tokens). At $4 / $20 per million input /
-output tokens, that is roughly 1–3 US cents per beat, and less when the prompt cache is warm.
-
-## Audio assets
-
-The library sounds in `public/sounds/library/<category>/` are original synthesized
-one-shots (mono, 44.1 kHz, 16-bit, peak −1 dBFS), dedicated to CC0. Regenerate them with
-`npm run generate:library`; the script is deterministic and rewrites
-`public/sounds/library/SOURCES.md` with per-file checksums. See
-[the library license](public/sounds/library/LICENSE.md).
-
-The starter kit in `public/sounds/kits/starter/` provides the default `starter-*` sounds;
-the original procedural samples remain at `public/sounds/kits/procedural/` as the per-slot
-fallback. Mix gain per sound lives in the library; master headroom and kit gains live in
-`src/audio/samples.js`. No external sound download or runtime CDN is needed. See
-[asset provenance and CC0 dedication](public/sounds/LICENSE.md). Regenerate the procedural
-kit with `npm run generate:sounds`.
+This project was built with help from AI coding assistants (Claude Code). The Beat assistant
+feature itself calls the Claude API at runtime.
